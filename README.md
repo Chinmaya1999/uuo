@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UUO Innovation — corporate website
 
-## Getting Started
-
-First, run the development server:
+Next.js (App Router) · TypeScript · Tailwind v4 · Framer Motion (light, purposeful motion; respects reduced-motion). No scroll-jacking libraries — mobile-first.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # set NEXT_PUBLIC_SITE_URL and CONTACT_WEBHOOK_URL
+npm run dev                  # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Edit content (no fake data is rendered)
+| File | What |
+|---|---|
+| `src/data/site.ts` | email / phone / address / socials / impact figures — empty values are hidden |
+| `src/data/ventures.ts` | napEazy, BulkBuyers, Adihuman. Add approved photography with `image: "/images/x.jpg"` |
+| `src/data/services.ts` | service areas. Entries with `verified: false` need confirming before launch |
+| `src/data/posts.ts` | Insights articles (empty = honest empty state) |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Before launch checklist
+- [ ] Confirm the `verified: false` services in `services.ts`
+- [ ] Add contact details + socials in `site.ts`; add only verified impact figures
+- [ ] Set `CONTACT_WEBHOOK_URL` and test a real submission
+- [ ] Replace Privacy / Terms placeholders with counsel-reviewed text
+- [ ] Add approved product / manufacturing photography
+- [ ] Rate limiting in `api/contact` is per-instance; use a shared store (Redis/Upstash) at scale
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Logo
+`public/logos/uuo-logo.png` is the original. `uuo-logo-480.png` is a proportional copy used in the UI.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Photography
+Images in `public/images/` were taken from the ventures' own public websites (napeazy.com product/lifestyle photos,
+adihuman.com banner crop, bulkbuyers.in). Confirm you hold the rights, and replace as better photography becomes available.
+- `bulkbuyers-*.jpg` look AI-generated (Gemini watermark on a sibling image) — replace with real sourcing/factory photos.
+- The BulkBuyers site's "team" image shows invented people; it was deliberately **not** used.
+- No videos exist on the three sites. The hero uses a slow cross-fading photo reel (`HeroReel.tsx`) instead; drop a real
+  video into `public/videos/` and swap it in when you have one.
+- Next's image cache is linked to `~/.cache/uuo-next-cache` (`scripts/link-cache.mjs`) because FAT/exFAT drives break it.
