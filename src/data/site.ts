@@ -6,6 +6,7 @@
 export const site = {
   name: "UUO Innovation Private Limited",
   short: "UUO Innovation",
+  founded: 2019, // first year shown in the footer copyright
   tagline: "Innovation without boundaries.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description:

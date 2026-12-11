@@ -43,7 +43,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-3 px-5 py-5 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+          <p>© {site.founded}–{new Date().getFullYear()} {site.name}. All rights reserved.</p>
           <div className="flex gap-5">{footerLegal.map((l) => <Link key={l.href} href={l.href} className="hover:text-white">{l.label}</Link>)}</div>
         </div>
       </div>
