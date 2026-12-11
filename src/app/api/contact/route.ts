@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { contactSchema } from "@/lib/contact-schema";
+import { mailConfigured, sendInquiry } from "@/lib/mailer";
 
 // Simple per-instance rate limit. For multi-instance production use a shared store (e.g. Upstash/Redis).
 const hits = new Map<string, number[]>();
@@ -29,17 +30,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please correct the highlighted fields.", fieldErrors }, { status: 422 });
   }
 
-  // Integration point: set CONTACT_WEBHOOK_URL to any endpoint that accepts JSON
-  // (Zapier / Make / n8n / CRM / your own mailer). Without it we refuse honestly
-  // instead of pretending the message was delivered.
-  const hook = process.env.CONTACT_WEBHOOK_URL;
-  if (!hook) {
-    console.error("[contact] CONTACT_WEBHOOK_URL is not configured; inquiry NOT delivered.");
-    return NextResponse.json({ error: "Our inquiry system is not available right now. Please try again later." }, { status: 503 });
-  }
-
   const { website: _hp, ...data } = parsed.data;
   void _hp;
+
+  // 1) Email (Gmail SMTP) when SMTP_USER / SMTP_PASS are set.
+  if (mailConfigured()) {
+    try {
+      await sendInquiry(parsed.data);
+    } catch (e) {
+      console.error("[contact] email delivery failed", e);
+      return NextResponse.json({ error: "We could not deliver your message. Please try again shortly." }, { status: 502 });
+    }
+    return NextResponse.json({ ok: true });
+  }
+
+  // 2) Otherwise a JSON webhook (Zapier / Make / n8n / CRM) via CONTACT_WEBHOOK_URL.
+  // With neither configured we refuse honestly instead of pretending the message was delivered.
+  const hook = process.env.CONTACT_WEBHOOK_URL;
+  if (!hook) {
+    console.error("[contact] no SMTP or CONTACT_WEBHOOK_URL configured; inquiry NOT delivered.");
+    return NextResponse.json({ error: "Our inquiry system is not available right now. Please try again later." }, { status: 503 });
+  }
   try {
     const res = await fetch(hook, {
       method: "POST",
