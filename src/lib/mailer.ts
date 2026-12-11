@@ -22,7 +22,7 @@ function shell(preheader: string, body: string) {
 <tr><td style="padding:28px 32px 0;"><span style="font-size:22px;font-weight:500;color:${BLUE};letter-spacing:.2px;">UUO</span><span style="font-size:22px;color:#5f6368;"> Innovation</span></td></tr>
 ${body}
 <tr><td style="padding:20px 32px 28px;border-top:1px solid #dadce0;font-size:12px;line-height:18px;color:#5f6368;">
-© ${site.founded}–${new Date().getFullYear()} ${esc(site.name)}. All rights reserved.<br>You received this email because of an inquiry submitted at ${esc(site.url)}.
+© ${site.founded} ${esc(site.name)}. All rights reserved.<br>You received this email because of an inquiry submitted at ${esc(site.url)}.
 </td></tr></table></td></tr></table></body></html>`;
 }
 
