@@ -49,7 +49,7 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
-          build-args: NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || format('http://{0}:8088', secrets.SSH_HOST) }}
+          build-args: NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'http://13.233.195.16:8088' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Configure SSH
