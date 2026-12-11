@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.github
+*.pem
+.env*
+!.env.example
+**/._*
+tsconfig.tsbuildinfo

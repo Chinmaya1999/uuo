@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  output: "standalone", // minimal self-contained server for the Docker image
   turbopack: {
     rules: {
       "*.css": {
