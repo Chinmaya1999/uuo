@@ -17,7 +17,7 @@ function Field({ name, label, error, type = "text", required = true, autoComplet
   );
 }
 
-export function ContactForm() {
+export function ContactForm({ defaultType = "" }: { defaultType?: string }) {
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<State>({ kind: "idle" });
 
@@ -68,7 +68,7 @@ export function ContactForm() {
       <Field error={errors.phone} name="phone" label="Phone number" type="tel" required={false} autoComplete="tel" />
       <div>
         <label htmlFor="inquiryType" className="mb-1.5 block text-sm font-medium">Inquiry type *</label>
-        <select id="inquiryType" name="inquiryType" defaultValue="" aria-invalid={!!errors.inquiryType} aria-describedby={errors.inquiryType ? "inquiryType-err" : undefined} className={field}>
+        <select id="inquiryType" name="inquiryType" defaultValue={defaultType} aria-invalid={!!errors.inquiryType} aria-describedby={errors.inquiryType ? "inquiryType-err" : undefined} className={field}>
           <option value="" disabled>Select…</option>
           {inquiryTypes.map((t) => <option key={t}>{t}</option>)}
         </select>

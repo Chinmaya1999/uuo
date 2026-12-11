@@ -6,6 +6,7 @@ export const inquiryTypes = [
   "Technology Services",
   "Global Sourcing",
   "Corporate Gifting",
+  "Careers",
   "General Inquiry",
 ] as const;
 

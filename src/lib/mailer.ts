@@ -10,56 +10,88 @@ export function mailConfigured() {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
 
-// Google-style palette: Google Blue, neutral greys, Roboto/Google Sans stack, 8px radius.
-const FONT = "'Google Sans',Roboto,Arial,Helvetica,sans-serif";
-const BLUE = "#1a73e8";
+// Brand palette (matches the website and the three-colour UUO logo).
+const FONT = "'Google Sans',Roboto,'Segoe UI',Arial,Helvetica,sans-serif";
+const INK = "#0b1b33";
+const MUTED = "#52607a";
+const LINE = "#e3e7ee";
+const RED = "#d62839";
+const TEAL = "#1fa6a6";
+const ORANGE = "#f28c1c";
 
-function shell(preheader: string, body: string) {
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#f1f3f4;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f4;padding:24px 12px;"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #dadce0;border-radius:8px;font-family:${FONT};color:#202124;">
-<tr><td style="padding:28px 32px 0;"><span style="font-size:22px;font-weight:500;color:${BLUE};letter-spacing:.2px;">UUO</span><span style="font-size:22px;color:#5f6368;"> Innovation</span></td></tr>
+/** Absolute URL: email clients cannot load relative images. Logo is served from the live website. */
+const LOGO = `${site.url}/logos/uuo-logo-480.png`;
+
+function shell(preheader: string, hero: string, body: string) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(site.name)}</title></head>
+<body style="margin:0;padding:0;background:#eef1f6;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f6;"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:${FONT};color:${INK};box-shadow:0 1px 3px rgba(11,27,51,.12);">
+<tr><td style="padding:0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="34%" height="5" style="background:${RED};font-size:0;line-height:0;">&nbsp;</td><td width="33%" height="5" style="background:${TEAL};font-size:0;line-height:0;">&nbsp;</td><td width="33%" height="5" style="background:${ORANGE};font-size:0;line-height:0;">&nbsp;</td>
+</tr></table></td></tr>
+<tr><td style="padding:28px 36px 8px;"><a href="${esc(site.url)}" style="text-decoration:none;"><img src="${LOGO}" width="120" alt="UUO Innovation" style="display:block;border:0;outline:none;height:auto;width:120px;max-width:120px;"></a></td></tr>
+${hero}
 ${body}
-<tr><td style="padding:20px 32px 28px;border-top:1px solid #dadce0;font-size:12px;line-height:18px;color:#5f6368;">
-© ${site.founded} ${esc(site.name)}. All rights reserved.<br>You received this email because of an inquiry submitted at ${esc(site.url)}.
+<tr><td style="padding:24px 36px 30px;background:#f7f9fc;border-top:1px solid ${LINE};font-size:12px;line-height:19px;color:${MUTED};">
+<b style="color:${INK};">${esc(site.name)}</b><br>Parent company of napEazy, BulkBuyers and Adihuman<br>
+<a href="${esc(site.url)}" style="color:${RED};text-decoration:none;">${esc(site.url.replace(/^https?:\/\//, ""))}</a><br><br>
+© ${site.founded} ${esc(site.name)}. All rights reserved.<br>This email was sent because of an inquiry submitted on our website.
 </td></tr></table></td></tr></table></body></html>`;
 }
 
+const heroBlock = (badge: string, title: string, sub: string) => `
+<tr><td style="padding:12px 36px 0;">
+<span style="display:inline-block;background:#fdecee;color:${RED};font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:5px 12px;border-radius:999px;">${esc(badge)}</span>
+<h1 style="margin:14px 0 0;font-size:26px;line-height:34px;font-weight:700;color:${INK};">${title}</h1>
+<p style="margin:10px 0 0;font-size:15px;line-height:24px;color:${MUTED};">${sub}</p></td></tr>`;
+
+// "Bulletproof" button: a table cell, so it renders in Outlook too.
 const button = (href: string, label: string) =>
-  `<a href="${esc(href)}" style="display:inline-block;background:${BLUE};color:#ffffff;text-decoration:none;font-weight:500;font-size:14px;padding:10px 24px;border-radius:4px;">${esc(label)}</a>`;
+  `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${RED};border-radius:8px;"><a href="${esc(href)}" style="display:inline-block;padding:13px 28px;font-family:${FONT};font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(label)}</a></td></tr></table>`;
 
 function row(label: string, value: string) {
-  return `<tr><td style="padding:10px 0;border-bottom:1px solid #e8eaed;width:140px;font-size:12px;color:#5f6368;text-transform:uppercase;letter-spacing:.6px;vertical-align:top;">${esc(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e8eaed;font-size:14px;color:#202124;">${value}</td></tr>`;
+  return `<tr><td style="padding:11px 0;border-bottom:1px solid ${LINE};width:120px;font-size:12px;font-weight:700;color:${MUTED};text-transform:uppercase;letter-spacing:.7px;vertical-align:top;">${esc(label)}</td><td style="padding:11px 0;border-bottom:1px solid ${LINE};font-size:15px;line-height:22px;color:${INK};">${value}</td></tr>`;
 }
 
+const messageBox = (label: string, text: string) => `
+<tr><td style="padding:22px 36px 0;"><div style="font-size:12px;font-weight:700;color:${MUTED};text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;">${esc(label)}</div>
+<div style="background:#f7f9fc;border-left:4px solid ${TEAL};border-radius:6px;padding:16px 18px;font-size:15px;line-height:24px;color:${INK};white-space:pre-wrap;">${esc(text)}</div></td></tr>`;
+
 function teamEmail(d: ContactInput) {
-  const html = shell(`New ${d.inquiryType} inquiry from ${d.fullName}`, `
-<tr><td style="padding:16px 32px 0;"><h1 style="margin:0;font-size:24px;line-height:32px;font-weight:400;">New website inquiry</h1>
-<p style="margin:8px 0 0;font-size:14px;line-height:22px;color:#5f6368;">${esc(d.fullName)} from ${esc(d.company)} sent a <b>${esc(d.inquiryType)}</b> inquiry.</p></td></tr>
-<tr><td style="padding:16px 32px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+  const html = shell(
+    `New ${d.inquiryType} inquiry from ${d.fullName} (${d.company})`,
+    heroBlock("New inquiry", "You have a new website inquiry", `<b style="color:${INK};">${esc(d.fullName)}</b> from <b style="color:${INK};">${esc(d.company)}</b> wants to talk about <b style="color:${INK};">${esc(d.inquiryType)}</b>.`),
+    `<tr><td style="padding:18px 36px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${LINE};">
 ${row("Name", esc(d.fullName))}
-${row("Email", `<a href="mailto:${esc(d.email)}" style="color:${BLUE};text-decoration:none;">${esc(d.email)}</a>`)}
+${row("Email", `<a href="mailto:${esc(d.email)}" style="color:${RED};text-decoration:none;">${esc(d.email)}</a>`)}
 ${row("Company", esc(d.company))}
 ${row("Country", esc(d.country))}
-${d.phone ? row("Phone", esc(d.phone)) : ""}
+${d.phone ? row("Phone", `<a href="tel:${esc(d.phone.replace(/[^+\d]/g, ""))}" style="color:${RED};text-decoration:none;">${esc(d.phone)}</a>`) : ""}
 ${row("Topic", esc(d.inquiryType))}
 </table></td></tr>
-<tr><td style="padding:20px 32px 0;"><div style="font-size:12px;color:#5f6368;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">Message</div>
-<div style="background:#f8f9fa;border-radius:8px;padding:16px;font-size:14px;line-height:22px;white-space:pre-wrap;">${esc(d.message)}</div></td></tr>
-<tr><td style="padding:24px 32px 24px;">${button(`mailto:${d.email}?subject=${encodeURIComponent("Re: your " + d.inquiryType + " inquiry")}`, "Reply to " + d.fullName.split(" ")[0])}</td></tr>`);
+${messageBox("Message", d.message)}
+<tr><td style="padding:26px 36px 32px;">${button(`mailto:${d.email}?subject=${encodeURIComponent("Re: your " + d.inquiryType + " inquiry")}`, "Reply to " + d.fullName.split(" ")[0])}
+<p style="margin:14px 0 0;font-size:12px;color:${MUTED};">Or just reply to this email. It goes straight to the sender.</p></td></tr>`,
+  );
   const text = `New website inquiry\n\nName: ${d.fullName}\nEmail: ${d.email}\nCompany: ${d.company}\nCountry: ${d.country}\n${d.phone ? `Phone: ${d.phone}\n` : ""}Topic: ${d.inquiryType}\n\n${d.message}\n`;
   return { html, text };
 }
 
 function visitorEmail(d: ContactInput) {
   const first = d.fullName.split(" ")[0];
-  const html = shell("We received your inquiry and will reply soon.", `
-<tr><td style="padding:16px 32px 0;"><h1 style="margin:0;font-size:24px;line-height:32px;font-weight:400;">Thanks, ${esc(first)}. We got your message.</h1>
-<p style="margin:12px 0 0;font-size:14px;line-height:22px;color:#3c4043;">Your <b>${esc(d.inquiryType)}</b> inquiry has reached the UUO Innovation team. We usually reply within 1–2 business days.</p></td></tr>
-<tr><td style="padding:20px 32px 0;"><div style="font-size:12px;color:#5f6368;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">Your message</div>
-<div style="background:#f8f9fa;border-radius:8px;padding:16px;font-size:14px;line-height:22px;color:#3c4043;white-space:pre-wrap;">${esc(d.message)}</div></td></tr>
-<tr><td style="padding:24px 32px 24px;">${button(site.url, "Visit our website")}</td></tr>`);
+  const html = shell(
+    "We received your inquiry and will reply soon.",
+    heroBlock("Message received", `Thank you, ${esc(first)}`, `Your <b style="color:${INK};">${esc(d.inquiryType)}</b> inquiry has reached the UUO Innovation team. We usually reply within 1–2 business days.`),
+    `${messageBox("Your message", d.message)}
+<tr><td style="padding:22px 36px 0;"><div style="font-size:12px;font-weight:700;color:${MUTED};text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">What happens next</div>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:24px;color:${INK};">
+<tr><td style="padding:3px 12px 3px 0;color:${RED};font-weight:700;">1</td><td>Our team reviews your requirement.</td></tr>
+<tr><td style="padding:3px 12px 3px 0;color:${TEAL};font-weight:700;">2</td><td>We reply to <b>${esc(d.email)}</b>.</td></tr>
+<tr><td style="padding:3px 12px 3px 0;color:${ORANGE};font-weight:700;">3</td><td>We agree the next steps together.</td></tr></table></td></tr>
+<tr><td style="padding:26px 36px 32px;">${button(site.url, "Visit our website")}</td></tr>`,
+  );
   const text = `Hi ${first},\n\nThanks for contacting ${site.name}. We received your ${d.inquiryType} inquiry and will reply within 1-2 business days.\n\nYour message:\n${d.message}\n\n${site.url}\n`;
   return { html, text };
 }

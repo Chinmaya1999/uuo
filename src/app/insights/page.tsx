@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/Button";
 import { posts } from "@/data/posts";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Insights & News", "News, articles and insights from UUO Innovation Private Limited on product design, sourcing and manufacturing.", "/insights");
+const base = pageMeta("Insights & News", "News, articles and insights from UUO Innovation Private Limited on product design, sourcing and manufacturing.", "/insights");
+// An empty list page is thin content: keep it out of search results until there are articles.
+export const metadata = posts.length ? base : { ...base, robots: { index: false, follow: true } };
 
 export default function Insights() {
   return (
