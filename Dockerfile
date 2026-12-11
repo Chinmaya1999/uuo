@@ -10,6 +10,9 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Baked into the client bundle at build time.
 ARG NEXT_PUBLIC_SITE_URL
+ARG GOOGLE_SITE_VERIFICATION
+ARG BING_SITE_VERIFICATION
+ENV GOOGLE_SITE_VERIFICATION=$GOOGLE_SITE_VERIFICATION BING_SITE_VERIFICATION=$BING_SITE_VERIFICATION
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL NEXT_TELEMETRY_DISABLED=1
 # Call next directly: the npm "prebuild" hook only exists to relocate the cache on exFAT drives.
 RUN npx next build

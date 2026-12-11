@@ -14,25 +14,55 @@ export const viewport: Viewport = { themeColor: "#0B1B33" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.short} — Innovation without boundaries`, template: `%s — ${site.short}` },
+  applicationName: site.short,
+  title: { default: `${site.name} | UUO — ${site.tagline}`, template: `%s — ${site.short}` },
   description: site.description,
+  keywords: [
+    "UUO", "UUO Innovation", "UUO Innovation Private Limited", "UUO Innovation Pvt Ltd", "uuoinnovation",
+    "napEazy", "BulkBuyers", "Adihuman", "ergonomic travel products", "global sourcing and manufacturing", "corporate gifting", "personalized merchandise",
+  ],
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  publisher: site.name,
   openGraph: { siteName: site.short, type: "website", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  // Google Search Console / Bing Webmaster ownership tags (set at build time; omitted when empty).
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION && { google: process.env.GOOGLE_SITE_VERIFICATION }),
+    ...(process.env.BING_SITE_VERIFICATION && { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }),
+  },
 };
 
 const orgJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: site.name,
-  alternateName: site.short,
-  url: site.url,
-  logo: `${site.url}/logos/uuo-logo.png`,
-  description: site.description,
-  ...(site.contact.email && { email: site.contact.email }),
-  ...(site.contact.phone && { telephone: site.contact.phone }),
-  ...(site.socials.length && { sameAs: site.socials.map((s) => s.href) }),
-  owns: ventures.map((v) => ({ "@type": "Brand", name: v.name, url: v.url })),
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${site.url}/#organization`,
+      name: site.name,
+      legalName: site.name,
+      alternateName: ["UUO", "UUO Innovation", "UUO Innovation Pvt Ltd", "UUO Innovation Private Limited"],
+      url: site.url,
+      logo: { "@type": "ImageObject", url: `${site.url}/logos/uuo-logo.png` },
+      image: `${site.url}/logos/uuo-logo.png`,
+      description: site.description,
+      slogan: site.tagline,
+      ...(site.contact.email && { email: site.contact.email }),
+      ...(site.contact.phone && { telephone: site.contact.phone }),
+      ...(site.socials.length && { sameAs: site.socials.map((s) => s.href) }),
+      owns: ventures.map((v) => ({ "@type": "Brand", name: v.name, url: v.url })),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site.url}/#website`,
+      url: site.url,
+      name: site.short,
+      alternateName: ["UUO", "UUO Innovation Private Limited", "UUO Innovation Pvt Ltd"],
+      inLanguage: "en-IN",
+      publisher: { "@id": `${site.url}/#organization` },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

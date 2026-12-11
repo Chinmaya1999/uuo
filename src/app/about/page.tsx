@@ -4,7 +4,7 @@ import { FinalCTA, VentureLogo } from "@/components/sections/Home";
 import { ventures } from "@/data/ventures";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("About UUO", "About UUO Innovation Private Limited, the parent company of napEazy, BulkBuyers and Adihuman.", "/about");
+export const metadata = pageMeta("About UUO Innovation Private Limited", "About UUO Innovation Private Limited (UUO): the parent company building and scaling napEazy, BulkBuyers and Adihuman across product, sourcing and personalization.", "/about");
 
 const values = [
   ["Build useful things", "We pursue products and businesses that make everyday life more comfortable and work more efficient."],

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { posts } from "@/data/posts";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Insights", "News and articles from UUO Innovation.", "/insights");
+export const metadata = pageMeta("Insights & News", "News, articles and insights from UUO Innovation Private Limited on product design, sourcing and manufacturing.", "/insights");
 
 export default function Insights() {
   return (

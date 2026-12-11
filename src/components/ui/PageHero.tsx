@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { h1, wrap } from "@/components/ui/Section";
+import { site } from "@/data/site";
 
 type Crumb = { label: string; href?: string };
 
@@ -8,6 +9,21 @@ type Crumb = { label: string; href?: string };
 export function PageHero({ crumbs, title, intro, image, imageAlt, focus }: { crumbs: Crumb[]; title: string; intro?: string; image?: string; imageAlt?: string; focus?: string }) {
   return (
     <section className="bg-navy text-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [{ label: "Home", href: "/" }, ...crumbs].map((c, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: c.label,
+              ...(c.href ? { item: `${site.url}${c.href === "/" ? "" : c.href}` } : {}),
+            })),
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className={`${wrap} grid items-center gap-10 py-14 sm:py-16 ${image ? "lg:grid-cols-[1.1fr_1fr]" : ""}`}>
         <div>
           <nav aria-label="Breadcrumb" className="mb-5 text-sm text-white/65">

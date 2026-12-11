@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
 
-export function pageMeta(title: string, description: string, path: string): Metadata {
+/** Per-page metadata. `absolute` skips the "— UUO Innovation" title suffix (used on the home page). */
+export function pageMeta(title: string, description: string, path: string, opts: { absolute?: boolean } = {}): Metadata {
+  const full = opts.absolute ? title : `${title} — ${site.short}`;
   return {
-    title,
+    title: opts.absolute ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
-    openGraph: { title: `${title} — ${site.short}`, description, url: path, type: "website" },
-    twitter: { card: "summary_large_image", title: `${title} — ${site.short}`, description },
+    openGraph: { title: full, description, url: path, type: "website", siteName: site.short, locale: "en_IN" },
+    twitter: { card: "summary_large_image", title: full, description },
   };
 }

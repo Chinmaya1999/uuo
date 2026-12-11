@@ -2,7 +2,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Businesses, FinalCTA } from "@/components/sections/Home";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Our Businesses", "napEazy, BulkBuyers and Adihuman: the three businesses of UUO Innovation.", "/ecosystem");
+export const metadata = pageMeta("Our Businesses: napEazy, BulkBuyers & Adihuman", "napEazy, BulkBuyers and Adihuman: the three businesses of UUO Innovation Private Limited.", "/ecosystem");
 
 export default function Ecosystem() {
   return (

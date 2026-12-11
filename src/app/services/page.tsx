@@ -2,7 +2,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { FinalCTA, ServicesGrid } from "@/components/sections/Home";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Services", "Product development, global sourcing and manufacturing, customized merchandise and corporate gifting from UUO Innovation.", "/services");
+export const metadata = pageMeta("Services: Sourcing, Manufacturing & Corporate Gifting", "Product development, global sourcing and manufacturing, customized merchandise and corporate gifting from UUO Innovation.", "/services");
 
 export default function Services() {
   return (

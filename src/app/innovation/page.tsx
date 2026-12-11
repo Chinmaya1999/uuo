@@ -5,7 +5,7 @@ import { FinalCTA } from "@/components/sections/Home";
 import { ventures } from "@/data/ventures";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Innovation", "How UUO designs and develops products, from ergonomic research to manufacturing.", "/innovation");
+export const metadata = pageMeta("Innovation & Product Design", "How UUO Innovation designs and develops products, from ergonomic research to manufacturing.", "/innovation");
 
 const stages = [
   ["Research", "We start with how people actually sit, travel and work."],

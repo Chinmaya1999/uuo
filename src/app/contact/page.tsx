@@ -6,7 +6,7 @@ import { ventures } from "@/data/ventures";
 import { site } from "@/data/site";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Contact", "Contact UUO Innovation for partnerships, products, sourcing and corporate gifting.", "/contact");
+export const metadata = pageMeta("Contact UUO Innovation", "Contact UUO Innovation Private Limited for partnerships, products, global sourcing and corporate gifting enquiries.", "/contact");
 
 export default function Contact() {
   const { email, phone, address } = site.contact;

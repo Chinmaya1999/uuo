@@ -3,7 +3,7 @@ import { Section, SectionHead, pad, wrap } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Careers", "Work with UUO Innovation.", "/careers");
+export const metadata = pageMeta("Careers at UUO Innovation", "Careers at UUO Innovation Private Limited: join the team behind napEazy, BulkBuyers and Adihuman.", "/careers");
 
 export default function Careers() {
   return (

@@ -1,7 +1,15 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
 import { ventures } from "@/data/ventures";
+
+const BUILD_DATE = new Date();
+const paths = ["", "/about", "/ecosystem", "/services", "/innovation", "/insights", "/careers", "/contact", "/privacy", "/terms", ...ventures.map((v) => `/ecosystem/${v.slug}`)];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["", "/about", "/ecosystem", "/services", "/innovation", "/insights", "/careers", "/contact", "/privacy", "/terms", ...ventures.map((v) => `/ecosystem/${v.slug}`)];
-  return paths.map((p) => ({ url: `${site.url}${p}`, lastModified: new Date(), priority: p === "" ? 1 : 0.7 }));
+  return paths.map((p) => ({
+    url: `${site.url}${p}`,
+    lastModified: BUILD_DATE,
+    changeFrequency: p === "" ? "weekly" : "monthly",
+    priority: p === "" ? 1 : p === "/about" || p === "/ecosystem" ? 0.8 : p === "/privacy" || p === "/terms" ? 0.3 : 0.7,
+  }));
 }

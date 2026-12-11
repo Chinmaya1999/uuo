@@ -22,7 +22,10 @@ export function Hero() {
     <section className="bg-navy text-white">
       <div className={`${wrap} grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14`}>
         <div>
-          <h1 className={h1}>We build what moves the world forward.</h1>
+          <h1 className={h1}>
+            <span className="mb-3 block text-sm font-semibold uppercase tracking-[0.18em] text-white/65">UUO Innovation Private Limited</span>
+            We build what moves the world forward.
+          </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">
             UUO Innovation Private Limited is the parent company of napEazy, BulkBuyers and Adihuman: ergonomic products, global sourcing and personalized merchandise under one roof.
           </p>
