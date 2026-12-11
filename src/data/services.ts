@@ -6,6 +6,14 @@ import type { Service } from "@/types";
  */
 export const services: Service[] = [
   {
+    slug: "design-consulting",
+    title: "Design & Consulting",
+    summary: "Design and consulting engagements for organisations, backed by our own product, sourcing and operations experience.",
+    points: ["Product and brand design", "Business and operational consulting", "Hands-on delivery with in-house teams"],
+    icon: "pen",
+    verified: true,
+  },
+  {
     slug: "digital-technology",
     title: "Digital & Technology Solutions",
     summary: "Websites, e-commerce storefronts and workflow tools for commerce and operations.",

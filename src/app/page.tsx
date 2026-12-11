@@ -1,4 +1,4 @@
-import { About, BrandStrip, Businesses, FinalCTA, Hero, Process, Products, ServicesGrid, WhyUUO } from "@/components/sections/Home";
+import { About, BrandStrip, Businesses, Clients, FinalCTA, Hero, Process, Products, ServicesGrid, WhyUUO } from "@/components/sections/Home";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
@@ -17,6 +17,7 @@ export default function Home() {
       <Businesses />
       <Products />
       <ServicesGrid compact />
+      <Clients />
       <Process />
       <WhyUUO />
       <FinalCTA />

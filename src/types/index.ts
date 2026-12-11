@@ -28,7 +28,7 @@ export type Service = {
   title: string;
   summary: string;
   points: string[];
-  icon: "code" | "lightbulb" | "globe" | "briefcase" | "gift";
+  icon: "code" | "lightbulb" | "globe" | "briefcase" | "gift" | "pen";
   /** false = copy still needs confirming with UUO before publishing */
   verified: boolean;
   venture?: string;

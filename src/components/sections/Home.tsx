@@ -1,14 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Check, Code2, Gift, Globe2, Lightbulb } from "lucide-react";
+import { ArrowRight, Briefcase, Check, Code2, Gift, Globe2, Lightbulb, PenTool } from "lucide-react";
 import { Reveal } from "@/components/animations/Reveal";
 import { Button } from "@/components/ui/Button";
 import { Section, SectionHead, h1, h3, lead, pad, wrap } from "@/components/ui/Section";
 import { featuredProducts, ventures } from "@/data/ventures";
 import { services } from "@/data/services";
+import { clients } from "@/data/clients";
 import type { Service } from "@/types";
 
-const icons: Record<Service["icon"], typeof Code2> = { code: Code2, lightbulb: Lightbulb, globe: Globe2, briefcase: Briefcase, gift: Gift };
+const icons: Record<Service["icon"], typeof Code2> = { code: Code2, lightbulb: Lightbulb, globe: Globe2, briefcase: Briefcase, gift: Gift, pen: PenTool };
 
 export function VentureLogo({ slug, height = 40, tile = false }: { slug: string; height?: number; tile?: boolean }) {
   const v = ventures.find((x) => x.slug === slug)!;
@@ -174,6 +175,27 @@ export function ServicesGrid({ compact = false }: { compact?: boolean }) {
           })}
         </ul>
         {compact && <div className="mt-8"><Button href="/services" variant="dark">View all services</Button></div>}
+      </div>
+    </Section>
+  );
+}
+
+export function Clients() {
+  return (
+    <Section className="py-14 sm:py-16" label="Our clients">
+      <div className={wrap}>
+        <SectionHead label="Our clients" title="Organisations we design and consult for" intro="Beyond our own brands, UUO takes on design and consulting work for established organisations." />
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
+          {clients.map((c) => (
+            <li key={c.name} className="group flex items-center gap-4 rounded-lg border border-line bg-white p-6 transition-shadow hover:shadow-md">
+              <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-md bg-navy text-lg font-extrabold text-white">{c.name.charAt(0)}</span>
+              <span>
+                <span className="block text-xl font-bold leading-tight">{c.name}</span>
+                <span className="mt-0.5 block text-sm text-muted">{c.note}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </Section>
   );
