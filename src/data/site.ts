@@ -13,7 +13,7 @@ export const site = {
     "UUO Innovation is a business and product innovation company building, operating and scaling products, services and ventures across industries.",
   // TODO(client): add verified contact details
   contact: {
-    email: "hello@uuoinnovation.com",
+    email: "pradipta@uuoinnovation.com",
     phone: "",
     address: "UUO Innovation Private Limited, Bengaluru, Karnataka, India",
   },
