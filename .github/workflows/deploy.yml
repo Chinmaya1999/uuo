@@ -50,7 +50,7 @@ jobs:
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
           build-args: |
-            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'http://13.233.195.16:8088' }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'https://uuoinnovation.com' }}
             GOOGLE_SITE_VERIFICATION=${{ vars.GOOGLE_SITE_VERIFICATION }}
             BING_SITE_VERIFICATION=${{ vars.BING_SITE_VERIFICATION }}
           cache-from: type=gha
@@ -81,5 +81,5 @@ jobs:
           printf '%s' "$GHCR_TOKEN" | $S "docker login ghcr.io -u $GHCR_USER --password-stdin >/dev/null && APP_PORT=3201 bash ~/uuo/deploy.sh ${IMAGE}:${GITHUB_SHA}; rc=\$?; docker logout ghcr.io >/dev/null; exit \$rc"
       - name: Smoke test
         env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-        run: curl -fsS --retry 5 --retry-delay 3 -o /dev/null "http://$SSH_HOST:8088/"
+          SITE_URL: ${{ vars.SITE_URL || 'https://uuoinnovation.com' }}
+        run: curl -fsS --retry 5 --retry-delay 3 -o /dev/null "$SITE_URL/"
