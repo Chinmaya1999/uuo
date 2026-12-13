@@ -14,11 +14,11 @@ npm run build && npm start
 |---|---|
 | `src/data/site.ts` | email / phone / address / socials / impact figures — empty values are hidden |
 | `src/data/ventures.ts` | napEazy, BulkBuyers, Adihuman. Add approved photography with `image: "/images/x.jpg"` |
-| `src/data/services.ts` | service areas. Entries with `verified: false` need confirming before launch |
+| `src/data/services.ts` | the six solutions and their detail pages. The detail copy is a draft to confirm before launch |
 | `src/data/posts.ts` | Insights articles (empty = honest empty state) |
 
 ## Before launch checklist
-- [ ] Confirm the `verified: false` services in `services.ts`
+- [ ] Confirm the solutions and their technology lists in `services.ts`
 - [ ] Add contact details + socials in `site.ts`; add only verified impact figures
 - [ ] Set `CONTACT_WEBHOOK_URL` and test a real submission
 - [ ] Replace Privacy / Terms placeholders with counsel-reviewed text

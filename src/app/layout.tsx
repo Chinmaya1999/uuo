@@ -10,7 +10,7 @@ import { ventures } from "@/data/ventures";
 const heading = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["600", "700", "800"] });
 const body = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
-export const viewport: Viewport = { themeColor: "#0B1B33" };
+export const viewport: Viewport = { themeColor: "#080B0E" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -67,15 +67,15 @@ const orgJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${heading.variable} ${body.variable}`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, "\\u003c") }} />
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-navy focus:px-4 focus:py-2 focus:text-white">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-red focus:px-4 focus:py-2 focus:text-white">
           Skip to content
         </a>
         <MotionProvider>
           <Header />
-          <main id="main">{children}</main>
+          <main id="main" className="pt-16 lg:pt-20">{children}</main>
           <Footer />
         </MotionProvider>
       </body>

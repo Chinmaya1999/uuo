@@ -12,9 +12,8 @@ export const inquiryTypes = [
 
 export const contactSchema = z.object({
   fullName: z.string().trim().min(2, "Please enter your full name").max(100),
-  email: z.string().trim().email("Please enter a valid business email").max(160),
-  company: z.string().trim().min(2, "Please enter your company name").max(120),
-  country: z.string().trim().min(2, "Please enter your country").max(80),
+  email: z.string().trim().email("Please enter a valid email address").max(160),
+  company: z.string().trim().max(120).optional().or(z.literal("")),
   phone: z
     .string()
     .trim()

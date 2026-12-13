@@ -13,9 +13,9 @@ export const site = {
     "UUO Innovation is a business and product innovation company building, operating and scaling products, services and ventures across industries.",
   // TODO(client): add verified contact details
   contact: {
-    email: "",
+    email: "hello@uuoinnovation.com",
     phone: "",
-    address: "",
+    address: "UUO Innovation Private Limited, Bengaluru, Karnataka, India",
   },
   // TODO(client): add official social profiles { label: "LinkedIn", href: "https://..." }
   socials: [] as { label: string; href: string }[],

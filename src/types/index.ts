@@ -1,6 +1,12 @@
 export type Venture = {
   slug: string;
   name: string;
+  /** Brand colour from the UUO palette used for this business across the site */
+  theme: "red" | "teal" | "orange";
+  category: string;
+  cardText: string;
+  cardImage: string;
+  cardAlt: string;
   /** Short descriptor shown under the name */
   tagline: string;
   short: string;
@@ -27,11 +33,14 @@ export type Service = {
   slug: string;
   title: string;
   summary: string;
-  points: string[];
-  icon: "code" | "lightbulb" | "globe" | "briefcase" | "gift" | "pen";
-  /** false = copy still needs confirming with UUO before publishing */
-  verified: boolean;
-  venture?: string;
+  icon: "code" | "cloud" | "layers" | "box" | "pen" | "chart";
+  accent: "red" | "teal" | "orange";
+  /** Enquiry type pre-selected on the contact form */
+  inquiry: string;
+  overview: string;
+  capabilities: string[];
+  technologies: string[];
+  benefits: string[];
 };
 
 export type Post = {

@@ -61,13 +61,12 @@ const messageBox = (label: string, text: string) => `
 
 function teamEmail(d: ContactInput) {
   const html = shell(
-    `New ${d.inquiryType} inquiry from ${d.fullName} (${d.company})`,
-    heroBlock("New inquiry", "You have a new website inquiry", `<b style="color:${INK};">${esc(d.fullName)}</b> from <b style="color:${INK};">${esc(d.company)}</b> wants to talk about <b style="color:${INK};">${esc(d.inquiryType)}</b>.`),
+    `New ${d.inquiryType} inquiry from ${d.fullName}${d.company ? ` (${d.company})` : ""}`,
+    heroBlock("New inquiry", "You have a new website inquiry", `<b style="color:${INK};">${esc(d.fullName)}</b> ${d.company ? `from <b style="color:${INK};">${esc(d.company)}</b> ` : ""}wants to talk about <b style="color:${INK};">${esc(d.inquiryType)}</b>.`),
     `<tr><td style="padding:18px 36px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${LINE};">
 ${row("Name", esc(d.fullName))}
 ${row("Email", `<a href="mailto:${esc(d.email)}" style="color:${RED};text-decoration:none;">${esc(d.email)}</a>`)}
-${row("Company", esc(d.company))}
-${row("Country", esc(d.country))}
+${d.company ? row("Company", esc(d.company)) : ""}
 ${d.phone ? row("Phone", `<a href="tel:${esc(d.phone.replace(/[^+\d]/g, ""))}" style="color:${RED};text-decoration:none;">${esc(d.phone)}</a>`) : ""}
 ${row("Topic", esc(d.inquiryType))}
 </table></td></tr>
@@ -75,7 +74,7 @@ ${messageBox("Message", d.message)}
 <tr><td style="padding:26px 36px 32px;">${button(`mailto:${d.email}?subject=${encodeURIComponent("Re: your " + d.inquiryType + " inquiry")}`, "Reply to " + d.fullName.split(" ")[0])}
 <p style="margin:14px 0 0;font-size:12px;color:${MUTED};">Or just reply to this email. It goes straight to the sender.</p></td></tr>`,
   );
-  const text = `New website inquiry\n\nName: ${d.fullName}\nEmail: ${d.email}\nCompany: ${d.company}\nCountry: ${d.country}\n${d.phone ? `Phone: ${d.phone}\n` : ""}Topic: ${d.inquiryType}\n\n${d.message}\n`;
+  const text = `New website inquiry\n\nName: ${d.fullName}\nEmail: ${d.email}\n${d.company ? `Company: ${d.company}\n` : ""}${d.phone ? `Phone: ${d.phone}\n` : ""}Topic: ${d.inquiryType}\n\n${d.message}\n`;
   return { html, text };
 }
 
@@ -120,7 +119,7 @@ export async function sendInquiry(d: ContactInput) {
   await t.sendMail({
     from, to,
     replyTo: { name: oneLine(d.fullName), address: d.email },
-    subject: oneLine(`[UUO Website] ${d.inquiryType}: ${d.fullName}, ${d.company}`),
+    subject: oneLine(`[UUO Website] ${d.inquiryType}: ${d.fullName}${d.company ? `, ${d.company}` : ""}`),
     html: team.html, text: team.text,
   });
 

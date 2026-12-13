@@ -11,6 +11,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Routes renamed to match the navigation labels; keep old links working.
+  async redirects() {
+    return [
+      { source: "/ecosystem", destination: "/businesses", permanent: true },
+      { source: "/ecosystem/:slug", destination: "/businesses/:slug", permanent: true },
+      { source: "/services", destination: "/solutions", permanent: true },
+    ];
+  },
+  // quality 85 is used by the home background
+  images: { qualities: [75, 85] },
   async headers() {
     return [
       {

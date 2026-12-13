@@ -8,7 +8,7 @@ export default function Privacy() {
         <h1 className="text-3xl font-bold sm:text-4xl">Privacy Policy</h1>
         {/* TODO(legal): replace with a policy reviewed by counsel before launch. */}
         <p>This page is a placeholder. A full privacy policy, reviewed by the company&apos;s legal advisers, must be added before this website goes live.</p>
-        <p>The inquiry form collects the details you enter (name, email, company, country, phone and message) solely to respond to your inquiry.</p>
+        <p>The inquiry form collects the details you enter (name, email, company, phone and message) solely to respond to your inquiry.</p>
       </div>
     </Section>
   );

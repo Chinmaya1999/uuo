@@ -3,6 +3,11 @@ import type { Venture } from "@/types";
 export const ventures: Venture[] = [
   {
     slug: "napeazy",
+    theme: "teal",
+    category: "Wellness & Lifestyle",
+    cardText: "Innovative wellness, comfort and travel lifestyle products.",
+    cardImage: "/images/universe/card-napeazy.jpg",
+    cardAlt: "A grey napEazy travel neck pillow",
     name: "napEazy",
     tagline: "Ergonomic wellness & travel products",
     short: "Ergonomic pillows, bags and travel accessories designed around how people sit, travel and work.",
@@ -27,6 +32,11 @@ export const ventures: Venture[] = [
   },
   {
     slug: "bulkbuyers",
+    theme: "orange",
+    category: "Commerce & Sourcing",
+    cardText: "B2B sourcing, manufacturing and supply-chain opportunities for global businesses.",
+    cardImage: "/images/universe/card-bulkbuyers.jpg",
+    cardAlt: "Tall warehouse racks filled with cartons",
     name: "BulkBuyers",
     tagline: "Global sourcing & manufacturing",
     short: "An international sourcing and manufacturing business for brands, with a focus on fashion and lifestyle products.",
@@ -49,6 +59,11 @@ export const ventures: Venture[] = [
   },
   {
     slug: "adihuman",
+    theme: "red",
+    category: "Personalization & Gifting",
+    cardText: "Personalized apparel, merchandise, gifting and customized brand experiences.",
+    cardImage: "/images/universe/card-adihuman.jpg",
+    cardAlt: "A green polo shirt embroidered with the Adihuman name",
     name: "Adihuman",
     tagline: "Personalized merchandise & corporate gifting",
     short: "Customized apparel, personalized products and corporate gifting for individuals and organizations, based in Bangalore.",
