@@ -1,26 +1,30 @@
+import { indiaHolidays } from "@/lib/portal/india-holidays";
 import { requireAdmin } from "@/lib/portal/auth";
 import { getDb } from "@/lib/portal/store";
-import { fmtDate, today } from "@/lib/portal/dates";
+import { fmtDate, isISODate, today } from "@/lib/portal/dates";
 import { addHoliday, addNationalHolidays, deleteHoliday } from "../../actions/admin";
 import { ActionForm } from "../../components/ActionForm";
 import { ConfirmButton } from "../../components/Confirm";
+import { HolidayDetails } from "../../components/HolidayDetails";
 import { MonthCalendar, monthParam } from "../../components/MonthCalendar";
 import { Badge, Card, Empty, Field, PageHeader, btnGhost, inputCls } from "../../components/ui";
 
 export const metadata = { title: "Holiday calendar" };
 
-export default async function AdminHolidays({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+export default async function AdminHolidays({ searchParams }: { searchParams: Promise<{ month?: string; day?: string }> }) {
   await requireAdmin();
   const db = await getDb();
-  const month = monthParam((await searchParams).month);
+  const sp = await searchParams;
+  const month = monthParam(sp.month);
   const year = month.slice(0, 4);
+  const picked = sp.day && isISODate(sp.day) && sp.day.startsWith(month) ? sp.day : "";
   const list = db.holidays.filter((h) => h.date.startsWith(year)).sort((a, b) => a.date.localeCompare(b.date));
 
   return (
     <>
       <PageHeader title="Holiday calendar" sub="Holidays you add here appear on every employee’s calendar and are skipped when counting leave days." />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
-        <Card><MonthCalendar month={month} basePath="/portal/admin/holidays" holidays={db.holidays} weeklyOffs={db.settings.weeklyOffs} /></Card>
+        <div><Card><MonthCalendar month={month} basePath="/portal/admin/holidays" holidays={db.holidays} weeklyOffs={db.settings.weeklyOffs} reference={indiaHolidays(year).list} selected={picked} /></Card><HolidayDetails picked={picked} holidays={db.holidays} weeklyOffs={db.settings.weeklyOffs} /></div>
         <div className="space-y-6">
           <Card title="Add a holiday">
             <ActionForm action={addHoliday} submit="Add holiday" resetOnSuccess className="space-y-4">
