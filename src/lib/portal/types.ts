@@ -93,6 +93,7 @@ export interface OfferLetterData extends Snapshot {
   employmentType: string;
   ctcAnnual: number;
   breakup: Line[];
+  accommodation?: number;
   joiningOn: string;
   probationMonths: number;
   noticeDays: number;

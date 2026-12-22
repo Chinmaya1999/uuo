@@ -84,6 +84,7 @@ function Body({ doc, settings, seal }: { doc: PortalDoc; settings: Settings; sea
           <ol className="mt-3 list-decimal space-y-2 pl-6">
             <li><b>Date of joining:</b> {fmtLongDate(d.joiningOn)}.</li>
             <li><b>Compensation:</b> Your annual cost to company (CTC) will be <b>₹{num(d.ctcAnnual)}</b> ({rupeesInWords(d.ctcAnnual)}), subject to statutory deductions and applicable tax. The monthly break-up is in the annexure.</li>
+            {(d.accommodation ?? 0) > 0 && <li><b>Accommodation:</b> The Company will provide accommodation for you and pay its cost of <b>₹{num(d.accommodation!)}</b> per month directly. This amount is a Company-paid benefit; it is not credited to your bank account.</li>}
             {d.reportingTo && <li><b>Reporting:</b> You will report to {d.reportingTo}.</li>}
             {d.probationMonths > 0 && <li><b>Probation:</b> You will be on probation for {d.probationMonths} month{d.probationMonths === 1 ? "" : "s"} from your date of joining, after which your confirmation will be subject to a satisfactory performance review.</li>}
             {d.noticeDays > 0 && <li><b>Notice period:</b> Either party may end the employment by giving {d.noticeDays} days’ written notice, or salary in lieu of notice.</li>}
@@ -92,10 +93,13 @@ function Body({ doc, settings, seal }: { doc: PortalDoc; settings: Settings; sea
           <p className="mt-3">This offer is valid until <b>{fmtLongDate(d.validTill)}</b>. Please sign and return a copy of this letter to confirm your acceptance.</p>
           <p className="mt-3">We look forward to welcoming you to UUO Innovation.</p>
           <Signature settings={settings} seal={seal} />
-          {d.breakup.length > 0 && (
+          {(d.breakup.length > 0 || (d.accommodation ?? 0) > 0) && (
             <section className="mt-10 break-before-page">
               <h3 className="mb-2 font-bold">Annexure — monthly compensation break-up</h3>
               <Money lines={d.breakup} total={d.breakup.reduce((t, l) => t + l.amount, 0)} totalLabel="Gross monthly (₹)" />
+              {(d.accommodation ?? 0) > 0 && (
+                <p className="mt-3 text-[13px]"><b>Company-paid accommodation: ₹{num(d.accommodation!)} per month</b> — paid directly by the Company to the provider. It is not part of the amount credited to your bank account.</p>
+              )}
               <p className="mt-2 text-[12px] text-neutral-500">Figures in rupees per month. Statutory contributions and tax are deducted as per law.</p>
             </section>
           )}

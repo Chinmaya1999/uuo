@@ -313,7 +313,7 @@ export async function generateOfferLetter(fd: FormData): Promise<ActionState> {
     const breakup = EARNING_LABELS.filter(([k]) => u.salary[k] > 0).map(([k, label]) => ({ label, amount: u.salary[k] }));
     const doc: PortalDoc = {
       id: newId(), kind: "offer-letter", userId: u.id, number: docNumber(db, "offer-letter"), issuedOn: today(), issuedBy: admin.name,
-      data: { ...snap(u), designation, location, employmentType: u.employmentType, ctcAnnual: ctc, breakup, joiningOn, probationMonths: probation, noticeDays: notice, reportingTo, validTill, email: u.email },
+      data: { ...snap(u), designation, location, employmentType: u.employmentType, ctcAnnual: ctc, breakup, accommodation: u.salary.accommodation, joiningOn, probationMonths: probation, noticeDays: notice, reportingTo, validTill, email: u.email },
     };
     db.docs.push(doc);
     audit(db, admin.name, `Issued offer letter to ${u.name}`);
