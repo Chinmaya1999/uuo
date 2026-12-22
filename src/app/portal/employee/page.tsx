@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FestiveBanner } from "../components/FestiveBanner";
 import { requireEmployee } from "@/lib/portal/auth";
 import { getDb } from "@/lib/portal/store";
 import { balances, leaveLabel, statusTone } from "@/lib/portal/leave";
@@ -58,9 +59,13 @@ export default async function EmployeeDashboard() {
           <ul className="space-y-4">
             {db.announcements.slice(0, 4).map((a) => (
               <li key={a.id}>
-                <p className="font-semibold">{a.title}</p>
-                <p className="whitespace-pre-line text-sm text-muted">{a.body}</p>
-                <p className="mt-1 text-xs text-white/40">{a.by} · {fmtStamp(a.createdAt)}</p>
+                {a.theme ? <FestiveBanner theme={a.theme} title={a.title} meta={`${a.by} · ${fmtStamp(a.createdAt)}`}>{a.body}</FestiveBanner> : (
+                  <>
+                    <p className="font-semibold">{a.title}</p>
+                    <p className="whitespace-pre-line text-sm text-muted">{a.body}</p>
+                    <p className="mt-1 text-xs text-white/40">{a.by} · {fmtStamp(a.createdAt)}</p>
+                  </>
+                )}
               </li>
             ))}
           </ul>

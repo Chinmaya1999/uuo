@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { themeByKey } from "@/lib/portal/festive";
 import { mutate, newId, audit, nextNumber, emptySalary } from "@/lib/portal/store";
 import { requireAdmin } from "@/lib/portal/auth";
 import { mailConfigured, sendPortalLogin } from "@/lib/mailer";
@@ -394,8 +395,10 @@ export async function postAnnouncement(fd: FormData): Promise<ActionState> {
   const body = str(fd, "body");
   if (title.length < 3 || title.length > 100) return { error: "Enter a title (3–100 characters)." };
   if (body.length < 3 || body.length > 2000) return { error: "Enter the message (up to 2000 characters)." };
+  const theme = str(fd, "theme");
+  if (theme && !themeByKey(theme)) return { error: "Choose a valid festival animation." };
   await mutate((db) => {
-    db.announcements.unshift({ id: newId(), title, body, createdAt: new Date().toISOString(), by: admin.name });
+    db.announcements.unshift({ id: newId(), title, body, createdAt: new Date().toISOString(), by: admin.name, ...(theme ? { theme } : {}) });
     audit(db, admin.name, `Posted announcement “${title}”`);
   });
   refresh();

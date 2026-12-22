@@ -49,3 +49,14 @@ h1, h2, h3, h4 { font-family: var(--font-jakarta), var(--font-inter), system-ui,
   html, body { background: #fff !important; }
   @page { margin: 14mm; }
 }
+
+/* Animated announcements (team portal) */
+@keyframes festive-shine { to { background-position: 200% center; } }
+.festive-shine {
+  background: linear-gradient(90deg, #ffd86b, #ffffff, #ff9ecb, #ffd86b);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  text-shadow: none;
+  animation: festive-shine 4s linear infinite;
+}

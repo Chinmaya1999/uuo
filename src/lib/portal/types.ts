@@ -161,7 +161,7 @@ export interface Application {
   createdAt: string;
 }
 
-export interface Announcement { id: string; title: string; body: string; createdAt: string; by: string }
+export interface Announcement { id: string; title: string; body: string; createdAt: string; by: string; theme?: string }
 export interface AuditEntry { id: string; at: string; actor: string; action: string }
 
 export interface Settings {
