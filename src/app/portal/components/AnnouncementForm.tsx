@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { addDays, today } from "@/lib/portal/dates";
 import { FESTIVE_THEMES } from "@/lib/portal/festive";
 import type { ActionState } from "@/lib/portal/types";
 import { ActionForm } from "./ActionForm";
@@ -11,10 +12,11 @@ export function AnnouncementForm({ action }: { action: (fd: FormData) => Promise
   const [theme, setTheme] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [onSite, setOnSite] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => { // keep the preview in step when the form is cleared after posting
     const f = wrap.current?.closest("form");
-    const reset = () => { setTheme(""); setTitle(""); setBody(""); };
+    const reset = () => { setTheme(""); setTitle(""); setBody(""); setOnSite(false); };
     f?.addEventListener("reset", reset);
     return () => f?.removeEventListener("reset", reset);
   }, []);
@@ -35,6 +37,15 @@ export function AnnouncementForm({ action }: { action: (fd: FormData) => Promise
           </div>
           <p className="mt-2 text-xs text-muted">{FESTIVE_THEMES.find((t) => t.key === theme)?.hint ?? "A plain notice, no animation."}</p>
         </fieldset>
+        {theme && (
+          <div className="rounded-xl border border-white/15 p-3">
+            <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+              <input type="checkbox" name="onSite" checked={onSite} onChange={(e) => setOnSite(e.target.checked)} className="mt-1 size-4 accent-[var(--color-teal)]" />
+              <span><b>Also show on the public website</b><br /><span className="text-xs text-muted">Visitors to the corporate site see this animated greeting for a few days. Don’t tick it for internal-only notices.</span></span>
+            </label>
+            {onSite && <div className="mt-3"><Field label="Show on the website until"><input type="date" name="siteUntil" required min={today()} defaultValue={addDays(today(), 7)} className={inputCls} /></Field></div>}
+          </div>
+        )}
         {theme && (
           <div><p className="mb-1.5 text-[13px] font-medium text-muted">Preview — how employees will see it</p>
             <FestiveBanner key={theme} theme={theme} title={title || "Your announcement title"}>{body || "Your message appears here."}</FestiveBanner>

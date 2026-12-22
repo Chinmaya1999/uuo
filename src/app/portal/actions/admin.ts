@@ -397,12 +397,16 @@ export async function postAnnouncement(fd: FormData): Promise<ActionState> {
   if (body.length < 3 || body.length > 2000) return { error: "Enter the message (up to 2000 characters)." };
   const theme = str(fd, "theme");
   if (theme && !themeByKey(theme)) return { error: "Choose a valid festival animation." };
+  const onSite = str(fd, "onSite") === "on";
+  const until = str(fd, "siteUntil");
+  if (onSite && !theme) return { error: "Choose a festival animation to show this on the public website." };
+  if (onSite && (!isISODate(until) || until < today())) return { error: "Choose a “show until” date that is today or later." };
   await mutate((db) => {
-    db.announcements.unshift({ id: newId(), title, body, createdAt: new Date().toISOString(), by: admin.name, ...(theme ? { theme } : {}) });
+    db.announcements.unshift({ id: newId(), title, body, createdAt: new Date().toISOString(), by: admin.name, ...(theme ? { theme } : {}), ...(onSite ? { siteUntil: until } : {}) });
     audit(db, admin.name, `Posted announcement “${title}”`);
   });
   refresh();
-  return { ok: "Posted. Employees see it on their dashboard." };
+  return { ok: onSite ? `Posted. Employees see it on their dashboard and visitors see it on the public website until ${until}.` : "Posted. Employees see it on their dashboard." };
 }
 
 export async function deleteAnnouncement(fd: FormData): Promise<void> {

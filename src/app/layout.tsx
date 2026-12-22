@@ -3,6 +3,8 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/footer/Footer";
+import { Suspense } from "react";
+import { SiteGreeting } from "@/components/navigation/SiteGreeting";
 import { SiteChrome } from "@/components/navigation/SiteChrome";
 import { MotionProvider } from "@/components/animations/Reveal";
 import { site } from "@/data/site";
@@ -75,7 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <MotionProvider>
-          <SiteChrome header={<Header />} footer={<Footer />}>{children}</SiteChrome>
+          <SiteChrome header={<><Header /><Suspense fallback={null}><SiteGreeting /></Suspense></>} footer={<Footer />}>{children}</SiteChrome>
         </MotionProvider>
       </body>
     </html>
