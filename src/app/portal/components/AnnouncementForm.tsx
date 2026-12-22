@@ -41,7 +41,7 @@ export function AnnouncementForm({ action }: { action: (fd: FormData) => Promise
           <div className="rounded-xl border border-white/15 p-3">
             <label className="flex cursor-pointer items-start gap-2.5 text-sm">
               <input type="checkbox" name="onSite" checked={onSite} onChange={(e) => setOnSite(e.target.checked)} className="mt-1 size-4 accent-[var(--color-teal)]" />
-              <span><b>Also show on the public website</b><br /><span className="text-xs text-muted">Visitors to the corporate site see this animated greeting for a few days. Don’t tick it for internal-only notices.</span></span>
+              <span><b>Also show on the public website</b><br /><span className="text-xs text-muted">Visitors see this animated greeting in a strip just under the website’s navigation bar until the date you choose. Don’t tick it for internal-only notices.</span></span>
             </label>
             {onSite && <div className="mt-3"><Field label="Show on the website until"><input type="date" name="siteUntil" required min={today()} defaultValue={addDays(today(), 7)} className={inputCls} /></Field></div>}
           </div>

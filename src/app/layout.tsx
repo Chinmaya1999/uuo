@@ -77,7 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <MotionProvider>
-          <SiteChrome header={<><Header /><Suspense fallback={null}><SiteGreeting /></Suspense></>} footer={<Footer />}>{children}</SiteChrome>
+          <SiteChrome header={<Header />} greeting={<Suspense fallback={null}><SiteGreeting /></Suspense>} footer={<Footer />}>{children}</SiteChrome>
         </MotionProvider>
       </body>
     </html>
