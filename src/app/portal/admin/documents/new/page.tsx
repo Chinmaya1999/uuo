@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/portal/auth";
 import { getDb } from "@/lib/portal/store";
 import { addDays, today } from "@/lib/portal/dates";
-import { monthlyGross } from "@/lib/portal/payroll";
+import { monthlyDeductions, monthlyGross } from "@/lib/portal/payroll";
 import { generateExperienceLetter, generateOfferLetter, generateRelievingLetter, generateSalarySlip } from "../../../actions/admin";
 import { ActionForm } from "../../../components/ActionForm";
 import { MonthPicker } from "../../../components/MonthPicker";
@@ -58,7 +58,7 @@ export default async function NewDocument({ searchParams }: { searchParams: Prom
               <select name="count" defaultValue="1" className={inputCls}><option value="1">This month only</option><option value="3">Last 3 months</option><option value="6">Last 6 months</option></select>
             </Field>
             <Field label="Remarks (optional)" className="sm:col-span-2"><input name="remarks" maxLength={200} className={inputCls} /></Field>
-            <p className="text-sm text-muted sm:col-span-2">Monthly gross on file: ₹{monthlyGross(u.salary).toLocaleString("en-IN")}. Change it in the employee’s profile.</p>
+            <p className="text-sm text-muted sm:col-span-2">Credited to the bank each month: ₹{(monthlyGross(u.salary) - monthlyDeductions(u.salary)).toLocaleString("en-IN")} (gross ₹{monthlyGross(u.salary).toLocaleString("en-IN")} − deductions ₹{monthlyDeductions(u.salary).toLocaleString("en-IN")}). Company-paid accommodation ₹{(u.salary.accommodation ?? 0).toLocaleString("en-IN")} is not included. Change these in the employee’s profile.</p>
           </ActionForm>
         )}
         {kind === "offer-letter" && (

@@ -32,8 +32,8 @@ export default async function AdminHolidays({ searchParams }: { searchParams: Pr
             </ActionForm>
           </Card>
           <Card title="Quick add">
-            <ActionForm action={addNationalHolidays} submit="Add fixed-date national holidays" submitClass={btnGhost}>
-              <Field label="Year" hint="Republic Day, Independence Day, Gandhi Jayanti. Festival dates vary yearly — add those manually."><input name="year" defaultValue={year} className={inputCls} /></Field>
+            <ActionForm action={addNationalHolidays} submit="Add Indian national & gazetted holidays" submitClass={btnGhost}>
+              <Field label="Year" hint="Adds the official Central Government list for that year (2027 is included in full). Employees see which ones the company observes."><input name="year" defaultValue={year} className={inputCls} /></Field>
             </ActionForm>
           </Card>
         </div>

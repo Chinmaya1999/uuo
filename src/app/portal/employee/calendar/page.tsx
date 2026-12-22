@@ -1,6 +1,7 @@
 import { requireEmployee } from "@/lib/portal/auth";
 import { getDb } from "@/lib/portal/store";
-import { fmtDate, today } from "@/lib/portal/dates";
+import { indiaHolidays } from "@/lib/portal/india-holidays";
+import { fmtDate, today, weekday } from "@/lib/portal/dates";
 import { MonthCalendar, monthParam } from "../../components/MonthCalendar";
 import { Badge, Card, Empty, PageHeader } from "../../components/ui";
 
@@ -13,6 +14,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const year = month.slice(0, 4);
   const yearHolidays = db.holidays.filter((h) => h.date.startsWith(year)).sort((a, b) => a.date.localeCompare(b.date));
   const t = today();
+  const india = indiaHolidays(year);
+  const observed = new Set(db.holidays.map((h) => h.date));
+  const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   return (
     <>
@@ -34,6 +38,25 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           )}
         </Card>
       </div>
+
+      <Card title={`Indian national & gazetted holidays ${year}`} className="mt-6">
+        <ul className="divide-y divide-white/10">
+          {india.list.map((h) => (
+            <li key={h.date} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-sm ${h.date < t ? "opacity-50" : ""}`}>
+              <span>{h.name} {h.national && <Badge tone="red">national</Badge>}</span>
+              <span className="flex items-center gap-3 text-muted">
+                {fmtDate(h.date)} · {DAY[weekday(h.date)]}
+                {observed.has(h.date) ? <Badge tone="teal">UUO holiday</Badge> : <Badge tone="gray">not a company holiday</Badge>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-xs text-muted">
+          {india.complete
+            ? "From the Central Government gazetted list (DoPT order of 16 July 2026). Moon-based festival dates can shift by a day; the company decides which of these it observes. Only holidays marked “UUO holiday” are skipped when counting leave."
+            : `Only the fixed-date holidays are shown for ${year}: the full festival list has not been published here yet. Company holidays above are always up to date.`}
+        </p>
+      </Card>
     </>
   );
 }

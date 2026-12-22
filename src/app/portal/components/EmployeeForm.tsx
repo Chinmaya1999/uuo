@@ -8,8 +8,8 @@ import { Card, Field, inputCls } from "./ui";
 const TYPES = ["Full-time", "Part-time", "Intern", "Contract"];
 
 const salaryFields: [string, string][] = [
-  ["basic", "Basic salary"], ["hra", "House rent allowance"], ["special", "Special allowance"], ["otherAllowance", "Other allowances"],
-  ["pf", "Provident fund (deduction)"], ["professionalTax", "Professional tax (deduction)"], ["tds", "Income tax / TDS (deduction)"], ["otherDeduction", "Other deductions"], ["accommodation", "Company-paid accommodation (non-cash)"],
+  ["basic", "Basic salary"], ["hra", "House rent allowance (paid to employee)"], ["special", "Special allowance"], ["otherAllowance", "Other allowances"],
+  ["pf", "Provident fund (deduction)"], ["professionalTax", "Professional tax (deduction)"], ["tds", "Income tax / TDS (deduction)"], ["otherDeduction", "Other deductions"], ["accommodation", "Company-paid accommodation (company pays directly)"],
 ];
 
 export function EmployeeForm({ action, user, submit }: { action: (fd: FormData) => Promise<ActionState>; user?: User; submit: string }) {
@@ -43,13 +43,14 @@ export function EmployeeForm({ action, user, submit }: { action: (fd: FormData) 
         <datalist id="depts">{["Management", "Operations", "Sales", "Marketing", "Design", "Engineering", "Sourcing", "Finance", "HR"].map((d) => <option key={d} value={d} />)}</datalist>
       </Card>
 
-      <Card title="Payroll details" action={user && <span className="text-xs text-muted">Gross ₹{num(monthlyGross(s))} · deductions ₹{num(monthlyDeductions(s))} / month</span>}>
+      <Card title="Payroll details" action={user && <span className="text-xs text-muted">Credited to bank ₹{num(monthlyGross(s) - monthlyDeductions(s))} / month (gross ₹{num(monthlyGross(s))} − deductions ₹{num(monthlyDeductions(s))})</span>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="PAN"><input name="pan" defaultValue={v("pan")} maxLength={10} className={`${inputCls} uppercase`} placeholder="ABCDE1234F" /></Field>
           <Field label="Bank name"><input name="bankName" defaultValue={v("bankName")} className={inputCls} /></Field>
           <Field label="Bank account number" hint="Only the last 4 digits appear on salary slips."><input name="accountNumber" inputMode="numeric" defaultValue={v("accountNumber")} className={inputCls} /></Field>
         </div>
-        <h3 className="mb-3 mt-6 text-sm font-semibold">Monthly salary structure (₹)</h3>
+        <h3 className="mb-1 mt-6 text-sm font-semibold">Monthly salary structure (₹)</h3>
+        <p className="mb-3 text-xs text-muted">Everything in the first four fields is paid into the employee’s bank account. Company-paid accommodation is <b>not</b> paid to the employee: it is shown on the slip for information only and never added to net pay.</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {salaryFields.map(([k, label]) => (
             <Field key={k} label={label}><input name={k} inputMode="numeric" defaultValue={s[k as keyof typeof s] || ""} placeholder="0" className={inputCls} /></Field>

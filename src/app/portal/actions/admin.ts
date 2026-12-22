@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/portal/auth";
 import { mailConfigured, sendPortalLogin } from "@/lib/mailer";
 import { generatePassword, hashPassword } from "@/lib/portal/password";
 import { computeSlip, EARNING_LABELS } from "@/lib/portal/payroll";
+import { indiaHolidays } from "@/lib/portal/india-holidays";
 import { isISODate, isMonth, monthLabel, shiftMonth, today } from "@/lib/portal/dates";
 import type { ActionState, DB, PortalDoc, SalaryStructure, User, UserStatus } from "@/lib/portal/types";
 import { firstIssue, int, pad, str } from "./util";
@@ -149,6 +150,25 @@ export async function setUserStatus(fd: FormData): Promise<void> {
   refresh();
 }
 
+/** Permanently removes the person, their leave history and every document issued to them. They can no longer sign in. */
+export async function deleteEmployee(fd: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  const id = str(fd, "id");
+  if (id === admin.id) return;
+  const removed = await mutate((db) => {
+    const u = db.users.find((x) => x.id === id);
+    if (!u) return false;
+    if (u.role === "admin" && db.users.filter((x) => x.role === "admin").length <= 1) return false; // never delete the last admin
+    db.users = db.users.filter((x) => x.id !== id);
+    db.leaves = db.leaves.filter((l) => l.userId !== id);
+    db.docs = db.docs.filter((d) => d.userId !== id);
+    audit(db, admin.name, `Deleted ${u.name} (${u.employeeCode}) and all their records`);
+    return true;
+  });
+  refresh();
+  if (removed) redirect("/portal/admin/employees");
+}
+
 // ───────────────────────── leave ─────────────────────────
 
 export async function decideLeave(fd: FormData): Promise<void> {
@@ -206,20 +226,20 @@ export async function addNationalHolidays(fd: FormData): Promise<ActionState> {
   const admin = await requireAdmin();
   const year = str(fd, "year");
   if (!/^20\d{2}$/.test(year)) return { error: "Enter a year such as 2027." };
-  const fixed: [string, string][] = [["01-26", "Republic Day"], ["08-15", "Independence Day"], ["10-02", "Gandhi Jayanti"]];
+  const { list, complete } = indiaHolidays(year);
   const added = await mutate((db) => {
     let n = 0;
-    for (const [md, name] of fixed) {
-      const date = `${year}-${md}`;
-      if (db.holidays.some((h) => h.date === date)) continue;
-      db.holidays.push({ id: newId(), date, name, kind: "national" });
+    for (const h of list) {
+      if (db.holidays.some((x) => x.date === h.date)) continue;
+      db.holidays.push({ id: newId(), date: h.date, name: h.name, kind: h.national ? "national" : "company" });
       n++;
     }
-    if (n) audit(db, admin.name, `Added ${n} national holidays for ${year}`);
+    if (n) audit(db, admin.name, `Added ${n} Indian holidays for ${year}`);
     return n;
   });
   refresh();
-  return { ok: added ? `Added ${added} national holiday(s). Festival dates change every year, so add those yourself.` : "Those dates are already in the calendar." };
+  const note = complete ? " Remove any your company does not observe." : ` Only the fixed-date holidays are known for ${year}; add the festival dates yourself.`;
+  return { ok: added ? `Added ${added} holiday(s).${note}` : "Those dates are already in the calendar." };
 }
 
 // ───────────────────────── documents ─────────────────────────

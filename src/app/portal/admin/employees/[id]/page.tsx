@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/portal/auth";
 import { getDb } from "@/lib/portal/store";
 import { fmtDate } from "@/lib/portal/dates";
 import { leaveLabel, statusTone } from "@/lib/portal/leave";
-import { resetPassword, setUserStatus, updateEmployee, deleteDocument } from "../../../actions/admin";
+import { resetPassword, setUserStatus, updateEmployee, deleteDocument, deleteEmployee } from "../../../actions/admin";
 import { ActionForm } from "../../../components/ActionForm";
 import { ConfirmButton } from "../../../components/Confirm";
 import { DOC_LABEL, docTitle } from "../../../components/documents";
@@ -51,6 +51,15 @@ export default async function EmployeeProfile({ params }: { params: Promise<{ id
               {u.status !== "active" && <StatusButton id={u.id} status="active" label="Reactivate" />}
               {u.status === "active" && u.role === "employee" && <StatusButton id={u.id} status="exited" label="Mark as exited" confirm="Mark as exited? They keep access to their own documents only." />}
               {u.status !== "disabled" && <StatusButton id={u.id} status="disabled" label="Disable login" confirm="Disable this account? They will be unable to sign in at all." danger />}
+            </div>
+          )}
+          {!self && (
+            <div className="mt-6 border-t border-white/10 pt-4">
+              <p className="mb-3 text-sm text-muted">Delete removes {u.name.split(" ")[0]} for good: they can no longer sign in, and their profile, leave history and all issued documents are erased. This cannot be undone. To keep records, use “Mark as exited” or “Disable login” instead.</p>
+              <form action={deleteEmployee}>
+                <input type="hidden" name="id" value={u.id} />
+                <ConfirmButton message={`Permanently delete ${u.name} and all their records? This cannot be undone.`} className={btnDanger}>Delete employee</ConfirmButton>
+              </form>
             </div>
           )}
         </Card>
