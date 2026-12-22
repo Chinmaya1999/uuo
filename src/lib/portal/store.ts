@@ -12,6 +12,7 @@ import { hashPassword } from "./password";
  */
 const DIR = process.env.DATA_DIR || path.join(process.cwd(), ".data");
 const FILE = path.join(DIR, "portal.json");
+export const DATA_DIR = DIR;
 
 export const emptySalary = (): SalaryStructure => ({ basic: 0, hra: 0, special: 0, otherAllowance: 0, pf: 0, professionalTax: 0, tds: 0, otherDeduction: 0, accommodation: 0 });
 
@@ -25,7 +26,7 @@ const defaultSettings = (): Settings => ({
 });
 
 const freshDb = (): DB => ({
-  version: 1, users: [], leaves: [], holidays: [], docs: [], announcements: [], audit: [], settings: defaultSettings(), counters: {},
+  version: 1, users: [], leaves: [], holidays: [], docs: [], announcements: [], jobs: [], applications: [], audit: [], settings: defaultSettings(), counters: {},
 });
 
 export const newId = () => crypto.randomUUID();
@@ -60,6 +61,8 @@ async function readDb(): Promise<DB> {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     db = freshDb();
   }
+  db.jobs ??= [];
+  db.applications ??= [];
   for (const u of db.users) u.salary.accommodation ??= 0;
   // Forward-compatible defaults for fields added later.
   db.settings = { ...defaultSettings(), ...db.settings, leaveQuota: { ...defaultSettings().leaveQuota, ...db.settings?.leaveQuota } };

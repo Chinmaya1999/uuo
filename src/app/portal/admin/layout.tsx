@@ -8,6 +8,7 @@ const items: NavItem[] = [
   { href: "/portal/admin/leave", label: "Leave requests", icon: "leave" },
   { href: "/portal/admin/holidays", label: "Holiday calendar", icon: "calendar" },
   { href: "/portal/admin/documents", label: "Payroll & letters", icon: "docs" },
+  { href: "/portal/admin/careers", label: "Careers", icon: "jobs" },
   { href: "/portal/admin/announcements", label: "Announcements", icon: "news" },
   { href: "/portal/admin/activity", label: "Activity log", icon: "log" },
   { href: "/portal/admin/settings", label: "Settings", icon: "settings" },

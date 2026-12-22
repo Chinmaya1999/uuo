@@ -23,6 +23,8 @@ export default async function AdminOverview() {
   const payroll = active.reduce((s, u) => s + monthlyGross(u.salary), 0);
   const upcoming = db.holidays.filter((h) => h.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
   const depts = [...active.reduce((m, u) => m.set(u.department, (m.get(u.department) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+  const openRoles = db.jobs.filter((j) => j.status === "open").length;
+  const newApps = db.applications.filter((a) => a.status === "new").length;
   const newJoiners = active.filter((u) => u.joinedOn && u.joinedOn >= t.slice(0, 8) + "01").length;
   const missingSalary = active.filter((u) => monthlyGross(u.salary) <= 0).length;
 
@@ -70,6 +72,10 @@ export default async function AdminOverview() {
               ))}
             </ul>
           )}
+        </Card>
+        <Card title="Careers" action={<Link href="/portal/admin/careers" className="text-sm text-teal hover:underline">Manage</Link>}>
+          <p className="text-sm text-muted"><b className="text-white">{openRoles}</b> open role{openRoles === 1 ? "" : "s"} on the website · <b className={newApps ? "text-orange" : "text-white"}>{newApps}</b> new application{newApps === 1 ? "" : "s"}</p>
+          <p className="mt-3 text-xs text-muted">Create openings and review applicants from Careers.</p>
         </Card>
         <Card title="Upcoming holidays" action={<Link href="/portal/admin/holidays" className="text-sm text-teal hover:underline">Manage</Link>}>
           {upcoming.length === 0 ? <Empty>No upcoming holidays. Add them so employees can plan.</Empty> : (

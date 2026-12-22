@@ -1,6 +1,8 @@
 import { PageHero } from "@/components/ui/PageHero";
 import { Section, SectionHead, pad, wrap } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { ContactForm } from "@/components/sections/ContactForm";
 
 const culture = [
@@ -9,7 +11,7 @@ const culture = [
   ["Follow through", "We care about quality and what happens after delivery."],
 ];
 
-export function CareersSection({ home = false }: { home?: boolean }) {
+export function CareersSection({ home = false, positions }: { home?: boolean; positions?: ReactNode }) {
   return (
     <>
       <PageHero crumbs={home ? undefined : [{ label: "Careers" }]} eyebrow="Careers" title={<>Build what&apos;s <span className="text-red">next.</span></>} intro="UUO brings together product, sourcing and commerce. If that range interests you, get in touch.">
@@ -24,8 +26,7 @@ export function CareersSection({ home = false }: { home?: boolean }) {
             ))}
           </ul>
           <h2 className="mt-14 text-2xl font-bold">Open positions</h2>
-          {/* TODO(client): list real openings here. */}
-          <p className="mt-3 max-w-2xl text-muted">We don&apos;t have specific openings listed right now. We are always glad to meet people who care about product, sourcing, design, technology and commerce.</p>
+          {positions ?? <p className="mt-3 max-w-2xl text-muted">See our current openings and apply on the <Link href="/careers" className="font-semibold text-orange hover:underline">Careers page</Link>.</p>}
         </div>
       </Section>
       {!home && (

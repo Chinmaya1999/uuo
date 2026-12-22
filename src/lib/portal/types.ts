@@ -110,6 +110,42 @@ export type PortalDoc =
   | (DocBase & { kind: "experience-letter"; data: ExperienceLetterData })
   | (DocBase & { kind: "relieving-letter"; data: RelievingLetterData });
 
+export type JobStatus = "open" | "closed";
+export type ApplicationStatus = "new" | "contacted" | "shortlisted" | "interview" | "rejected" | "hired";
+
+export interface Job {
+  id: string;
+  slug: string;
+  title: string;
+  department: string;
+  location: string;
+  type: string;
+  experience: string;
+  description: string;
+  /** One requirement per line. */
+  requirements: string;
+  status: JobStatus;
+  createdAt: string;
+}
+
+export interface Application {
+  id: string;
+  jobId: string;
+  /** Kept so the application still reads correctly if the job is later deleted. */
+  jobTitle: string;
+  name: string;
+  email: string;
+  phone: string;
+  link: string;
+  note: string;
+  /** File name inside DATA_DIR/resumes, and the name the candidate uploaded. Empty when only a link was given. */
+  resumeFile: string;
+  resumeName: string;
+  status: ApplicationStatus;
+  adminNotes: string;
+  createdAt: string;
+}
+
 export interface Announcement { id: string; title: string; body: string; createdAt: string; by: string }
 export interface AuditEntry { id: string; at: string; actor: string; action: string }
 
@@ -130,6 +166,8 @@ export interface DB {
   holidays: Holiday[];
   docs: PortalDoc[];
   announcements: Announcement[];
+  jobs: Job[];
+  applications: Application[];
   audit: AuditEntry[];
   settings: Settings;
   counters: Record<string, number>;

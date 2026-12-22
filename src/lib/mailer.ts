@@ -156,3 +156,59 @@ ${row("Password", `<span style="font-family:Consolas,Menlo,monospace;font-size:1
     html, text,
   });
 }
+
+/** Tells the team about a new job application and thanks the applicant. Both are best-effort: the application is already saved. */
+export async function sendApplicationEmails(a: { name: string; email: string; phone: string; link: string; note: string; jobTitle: string; hasResume: boolean }) {
+  if (!mailConfigured()) return;
+  const user = process.env.SMTP_USER as string;
+  const from = { name: process.env.MAIL_FROM_NAME || "UUO", address: user };
+  const t = getTransport();
+  const portal = `${(process.env.PORTAL_URL || site.url).replace(/\/$/, "")}/portal/admin/careers`;
+  try {
+    const html = shell(
+      `New application: ${a.name} for ${a.jobTitle}`,
+      heroBlock("New application", `${esc(a.name)} applied for ${esc(a.jobTitle)}`, "Review the application, download the resume and get in touch from the admin portal."),
+      `<tr><td style="padding:18px 36px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${LINE};">
+${row("Name", esc(a.name))}${row("Email", `<a href="mailto:${esc(a.email)}" style="color:${RED};text-decoration:none;">${esc(a.email)}</a>`)}
+${a.phone ? row("Phone", esc(a.phone)) : ""}${a.link ? row("Link", `<a href="${esc(a.link)}" style="color:${RED};">${esc(a.link)}</a>`) : ""}${row("Resume", a.hasResume ? "Attached in the portal" : "Not uploaded")}
+</table></td></tr>${a.note ? messageBox("Note from the candidate", a.note) : ""}
+<tr><td style="padding:26px 36px 32px;">${button(portal, "Open applications")}</td></tr>`,
+      "This email was sent because someone applied for a job on our careers page.",
+    );
+    await t.sendMail({ from, to: process.env.MAIL_TO || user, replyTo: { name: oneLine(a.name), address: a.email }, subject: oneLine(`[UUO Careers] ${a.jobTitle}: ${a.name}`), html, text: `${a.name} <${a.email}> applied for ${a.jobTitle}.\n\nReview: ${portal}\n` });
+  } catch (e) {
+    console.error("[careers] team notification failed", e);
+  }
+  try {
+    const first = a.name.split(" ")[0];
+    const html = shell(
+      "We received your application.",
+      heroBlock("Application received", `Thank you, ${esc(first)}`, `We have your application for <b style="color:${INK};">${esc(a.jobTitle)}</b>. If your profile matches, our team will contact you at this email address.`),
+      `<tr><td style="padding:26px 36px 32px;">${button(`${site.url}/careers`, "See other openings")}</td></tr>`,
+      "This email was sent because you applied for a job on our careers page.",
+    );
+    await t.sendMail({ from, to: a.email, replyTo: process.env.MAIL_TO || user, subject: `We received your application — ${a.jobTitle}`, html, text: `Hi ${first},\n\nWe received your application for ${a.jobTitle} at ${site.name}. If your profile matches, we will contact you at this email address.\n` });
+  } catch (e) {
+    console.error("[careers] applicant confirmation failed", e);
+  }
+}
+
+/** A message from the admin portal to a job applicant. Throws on failure. */
+export async function sendCandidateEmail(opts: { to: string; name: string; subject: string; message: string }) {
+  const user = process.env.SMTP_USER as string;
+  const first = opts.name.split(" ")[0];
+  const html = shell(
+    oneLine(opts.subject),
+    `<tr><td style="padding:12px 36px 0;"><p style="margin:0;font-size:15px;line-height:24px;">Hi ${esc(first)},</p></td></tr>`,
+    `${messageBox("", opts.message)}<tr><td style="padding:18px 36px 30px;font-size:14px;line-height:22px;color:${MUTED};">Simply reply to this email to reach us.<br><b style="color:${INK};">${esc(site.name)}</b></td></tr>`,
+    "This email was sent in reply to your job application.",
+  );
+  await getTransport().sendMail({
+    from: { name: process.env.MAIL_FROM_NAME || "UUO", address: user },
+    to: opts.to,
+    replyTo: process.env.MAIL_TO || user,
+    subject: oneLine(opts.subject),
+    html,
+    text: `Hi ${first},\n\n${opts.message}\n\n${site.name}\n`,
+  });
+}

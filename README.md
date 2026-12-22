@@ -55,3 +55,8 @@ Notes
 - Letter wording in `components/DocumentView.tsx` is a standard template. Have HR/legal review it before issuing to real people.
 - Login throttling is per instance (in memory). Sessions last 12 hours.
 - Leave year = calendar year. Weekly offs and holidays are not counted as leave days.
+
+### Careers
+Admin → Careers: create job openings (shown live on `/careers` and `/careers/<slug>` of the public site), review applications,
+download resumes (admin only), set a status, and email candidates from the portal. Applicants submit a resume (PDF/DOC/DOCX, 2 MB) or a link.
+Resumes are stored in `DATA_DIR/resumes`. If you serve the site behind nginx, `client_max_body_size` must be at least 3m for resume uploads.
