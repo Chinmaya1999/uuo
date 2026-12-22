@@ -30,7 +30,7 @@ export function AnnouncementForm({ action }: { action: (fd: FormData) => Promise
           <div className="flex flex-wrap gap-2">
             {[{ key: "", label: "None" }, ...FESTIVE_THEMES].map((t) => (
               <label key={t.key} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-teal ${theme === t.key ? "border-teal bg-teal/15 text-white" : "border-white/25 text-muted hover:text-white"}`}>
-                <input type="radio" name="theme" value={t.key} checked={theme === t.key} onChange={() => setTheme(t.key)} className="sr-only" />
+                <input type="radio" name="theme" value={t.key} checked={theme === t.key} onChange={() => { setTheme(t.key); if (t.key) setOnSite(true); }} className="sr-only" />
                 {t.label}
               </label>
             ))}

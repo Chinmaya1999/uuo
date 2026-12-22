@@ -10,7 +10,7 @@ import { mailConfigured, sendPortalLogin } from "@/lib/mailer";
 import { generatePassword, hashPassword } from "@/lib/portal/password";
 import { computeSlip, EARNING_LABELS } from "@/lib/portal/payroll";
 import { indiaHolidays } from "@/lib/portal/india-holidays";
-import { isISODate, isMonth, monthLabel, shiftMonth, today } from "@/lib/portal/dates";
+import { addDays, isISODate, isMonth, monthLabel, shiftMonth, today } from "@/lib/portal/dates";
 import type { ActionState, DB, PortalDoc, SalaryStructure, User, UserStatus } from "@/lib/portal/types";
 import { firstIssue, int, pad, str } from "./util";
 
@@ -407,6 +407,20 @@ export async function postAnnouncement(fd: FormData): Promise<ActionState> {
   });
   refresh();
   return { ok: onSite ? `Posted. Employees see it on their dashboard and visitors see it on the public website until ${until}.` : "Posted. Employees see it on their dashboard." };
+}
+
+export async function setAnnouncementSite(fd: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  const id = str(fd, "id");
+  const on = str(fd, "on") === "1";
+  await mutate((db) => {
+    const a = db.announcements.find((x) => x.id === id);
+    if (!a || !a.theme) return;
+    if (on) a.siteUntil = addDays(today(), 7); else delete a.siteUntil;
+    audit(db, admin.name, `${on ? "Showed" : "Removed"} announcement “${a.title}” ${on ? "on" : "from"} the public website`);
+  });
+  refresh();
+  revalidatePath("/", "layout");
 }
 
 export async function deleteAnnouncement(fd: FormData): Promise<void> {
