@@ -38,7 +38,7 @@ export function ActionForm({
           try {
             r = await action(fd);
           } catch {
-            r = { error: "Something went wrong. Please try again." };
+            r = { error: "This page is out of date or the connection dropped. Reload the page (Cmd/Ctrl + Shift + R) and try again." };
           }
           setState(r ?? {});
           if (r?.ok && resetOnSuccess) form.reset();
