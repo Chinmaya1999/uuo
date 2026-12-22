@@ -11,4 +11,5 @@ export const nav = [
 export const footerLegal = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms & Conditions", href: "/terms" },
+  { label: "Team login", href: "/portal" },
 ] as const;

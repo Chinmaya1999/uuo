@@ -36,3 +36,22 @@ adihuman.com banner crop, bulkbuyers.in). Confirm you hold the rights, and repla
 - No videos exist on the three sites. The hero uses a slow cross-fading photo reel (`HeroReel.tsx`) instead; drop a real
   video into `public/videos/` and swap it in when you have one.
 - Next's image cache is linked to `~/.cache/uuo-next-cache` (`scripts/link-cache.mjs`) because FAT/exFAT drives break it.
+
+## Team portal (`/portal`)
+Private admin + employee portal (noindex, excluded from the sitemap/robots). Linked from the footer as "Team login".
+
+- **Admin** (`/portal/admin`): register employees (generates a one-time temporary password), edit profiles and salary structure,
+  approve/reject leave, manage the holiday calendar, generate **salary slips, offer, experience and relieving letters**,
+  post announcements, set leave policy / signatory, and see an activity log.
+- **Employee** (`/portal/employee`): dashboard, apply for leave + balances, holiday calendar, **their own documents** (view / print / save as PDF), profile.
+  Employees marked as exited can still sign in, but only to see their documents.
+- Documents are saved as snapshots when issued, so later edits never change a letter already given out.
+
+Setup: set `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (see `.env.example`), start the app and sign in at `/portal/login`.
+
+Notes
+- Data lives in one JSON file (`DATA_DIR/portal.json`; default `./.data`). It contains salary, PAN and bank details: keep the volume private and back it up.
+  `deploy/deploy.sh` mounts the Docker volume `uuo-data` at `/data`. This store suits a single server; move to Postgres for multiple instances.
+- Letter wording in `components/DocumentView.tsx` is a standard template. Have HR/legal review it before issuing to real people.
+- Login throttling is per instance (in memory). Sessions last 12 hours.
+- Leave year = calendar year. Weekly offs and holidays are not counted as leave days.

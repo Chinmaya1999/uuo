@@ -22,7 +22,7 @@ const ORANGE = "#f28c1c";
 /** Absolute URL: email clients cannot load relative images. Logo is served from the live website. */
 const LOGO = `${site.url}/logos/uuo-logo-480.png`;
 
-function shell(preheader: string, hero: string, body: string) {
+function shell(preheader: string, hero: string, body: string, note = "This email was sent because of an inquiry submitted on our website.") {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(site.name)}</title></head>
 <body style="margin:0;padding:0;background:#eef1f6;-webkit-text-size-adjust:100%;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
@@ -37,7 +37,7 @@ ${body}
 <tr><td style="padding:24px 36px 30px;background:#f7f9fc;border-top:1px solid ${LINE};font-size:12px;line-height:19px;color:${MUTED};">
 <b style="color:${INK};">${esc(site.name)}</b><br>Parent company of napEazy, BulkBuyers and Adihuman<br>
 <a href="${esc(site.url)}" style="color:${RED};text-decoration:none;">${esc(site.url.replace(/^https?:\/\//, ""))}</a><br><br>
-© ${site.founded} ${esc(site.name)}. All rights reserved.<br>This email was sent because of an inquiry submitted on our website.
+© ${site.founded} ${esc(site.name)}. All rights reserved.<br>${esc(note)}
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -129,4 +129,30 @@ export async function sendInquiry(d: ContactInput) {
   } catch (e) {
     console.error("[contact] confirmation email failed", e);
   }
+}
+
+/** Emails a new / reset portal login to the employee. Throws on failure so the admin can fall back to sharing it manually. */
+export async function sendPortalLogin(opts: { to: string; name: string; password: string; reset?: boolean }) {
+  const user = process.env.SMTP_USER as string;
+  const first = opts.name.split(" ")[0];
+  const url = `${(process.env.PORTAL_URL || site.url).replace(/\/$/, "")}/portal/login`;
+  const html = shell(
+    `Your ${site.short} team portal login`,
+    heroBlock(opts.reset ? "Password reset" : "Welcome aboard", opts.reset ? `Your password was reset, ${esc(first)}` : `Welcome to UUO, ${esc(first)}`, "Use the details below to sign in to the team portal. You will be asked to choose your own password straight away."),
+    `<tr><td style="padding:18px 36px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${LINE};">
+${row("Email", esc(opts.to))}
+${row("Password", `<span style="font-family:Consolas,Menlo,monospace;font-size:16px;font-weight:700;background:#f7f9fc;padding:3px 8px;border-radius:4px;">${esc(opts.password)}</span>`)}
+</table></td></tr>
+<tr><td style="padding:26px 36px 8px;">${button(url, "Sign in to the portal")}</td></tr>
+<tr><td style="padding:12px 36px 32px;font-size:13px;line-height:21px;color:${MUTED};">This is a temporary password. Please do not share it, and delete this email once you have changed it.</td></tr>`,
+    "This email was sent because an administrator created or reset your team portal account.",
+  );
+  const text = `Hi ${first},\n\n${opts.reset ? "Your portal password was reset." : `Welcome to ${site.name}.`} Sign in at ${url}\n\nEmail: ${opts.to}\nTemporary password: ${opts.password}\n\nYou will be asked to choose your own password at first sign-in. Please do not share this email.\n`;
+  await getTransport().sendMail({
+    from: { name: process.env.MAIL_FROM_NAME || "UUO", address: user },
+    to: opts.to,
+    replyTo: process.env.MAIL_TO || user,
+    subject: opts.reset ? "Your UUO team portal password was reset" : "Your UUO team portal login",
+    html, text,
+  });
 }

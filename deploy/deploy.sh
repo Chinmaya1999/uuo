@@ -18,7 +18,7 @@ touch "$ENV_FILE"
 if ! exists "$APP" && ss -ltnH "sport = :$PORT" | grep -q .; then log "port $PORT in use by another service"; exit 1; fi
 
 run() { # name, publish spec
-  docker run -d --name "$1" -p "$2" --env-file "$ENV_FILE" --init \
+  docker run -d --name "$1" -p "$2" --env-file "$ENV_FILE" --init -v uuo-data:/data \
     --memory 300m --memory-swap 600m -e NODE_OPTIONS=--max-old-space-size=200 \
     --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp --tmpfs /app/.next/cache:mode=1777,size=64m \
     --log-opt max-size=10m --log-opt max-file=3 "$IMAGE" >/dev/null
