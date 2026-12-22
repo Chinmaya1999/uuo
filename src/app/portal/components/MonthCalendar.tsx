@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { daysInMonth, monthLabel, shiftMonth, today, weekday } from "@/lib/portal/dates";
+import type { IndiaHoliday } from "@/lib/portal/india-holidays";
 import type { Holiday, Leave } from "@/lib/portal/types";
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const kindTone = { national: "bg-red/20 text-red", company: "bg-teal/20 text-teal", optional: "bg-orange/20 text-orange" } as const;
 
 /** Month grid showing holidays, weekly offs and (optionally) one person's leave. Navigation is via ?month=YYYY-MM. */
-export function MonthCalendar({ month, basePath, holidays, weeklyOffs, leaves = [] }: {
+export function MonthCalendar({ month, basePath, holidays, weeklyOffs, leaves = [], reference, selected }: {
   month: string; basePath: string; holidays: Holiday[]; weeklyOffs: number[]; leaves?: Leave[];
+  /** Indian national / gazetted holidays shown on the grid even when the company does not observe them. Makes holiday dates clickable. */
+  reference?: IndiaHoliday[]; selected?: string;
 }) {
   const first = `${month}-01`;
   const lead = weekday(first);
@@ -16,6 +19,8 @@ export function MonthCalendar({ month, basePath, holidays, weeklyOffs, leaves = 
   const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: total }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`)];
   while (cells.length % 7) cells.push(null);
   const hol = new Map(holidays.map((h) => [h.date, h]));
+  const ref = new Map((reference ?? []).map((h) => [h.date, h]));
+  const clickable = reference !== undefined;
   const t = today();
   const onLeave = (d: string) => leaves.find((l) => (l.status === "approved" || l.status === "pending") && l.from <= d && l.to >= d);
 
@@ -33,18 +38,23 @@ export function MonthCalendar({ month, basePath, holidays, weeklyOffs, leaves = 
         {cells.map((d, i) => {
           if (!d) return <div key={i} />;
           const h = hol.get(d);
+          const r = ref.get(d);
           const off = weeklyOffs.includes(weekday(d));
           const lv = onLeave(d);
-          return (
-            <div
-              key={d}
-              title={h ? h.name : lv ? `Leave (${lv.status})` : off ? "Weekly off" : undefined}
-              className={`min-h-16 rounded-lg border p-1.5 text-left text-xs sm:min-h-20 ${d === t ? "border-teal" : "border-white/10"} ${off ? "bg-white/[0.03] text-muted" : "bg-white/[0.06]"}`}
-            >
+          const label = h?.name ?? r?.name;
+          const cls = `block min-h-16 rounded-lg border p-1.5 text-left text-xs sm:min-h-20 ${d === selected ? "border-white ring-1 ring-white" : d === t ? "border-teal" : "border-white/10"} ${off ? "bg-white/[0.03] text-muted" : "bg-white/[0.06]"}`;
+          const inner = (
+            <>
               <span className="font-semibold">{Number(d.slice(8))}</span>
-              {h && <span className={`mt-1 block truncate rounded px-1 py-0.5 text-[11px] leading-tight ${kindTone[h.kind]}`}>{h.name}</span>}
-              {lv && !h && <span className={`mt-1 block rounded px-1 py-0.5 text-[11px] leading-tight ${lv.status === "approved" ? "bg-teal/20 text-teal" : "bg-orange/20 text-orange"}`}>{lv.status === "approved" ? "On leave" : "Leave (pending)"}</span>}
-            </div>
+              {label && <span className={`mt-1 block truncate rounded px-1 py-0.5 text-[11px] leading-tight ${h ? kindTone[h.kind] : "border border-dashed border-white/40 text-white/80"}`}>{label}</span>}
+              {lv && !label && <span className={`mt-1 block rounded px-1 py-0.5 text-[11px] leading-tight ${lv.status === "approved" ? "bg-teal/20 text-teal" : "bg-orange/20 text-orange"}`}>{lv.status === "approved" ? "On leave" : "Leave (pending)"}</span>}
+            </>
+          );
+          const title = label ?? (lv ? `Leave (${lv.status})` : off ? "Weekly off" : undefined);
+          return label && clickable ? (
+            <Link key={d} href={`${basePath}?month=${month}&day=${d}#holiday-details`} scroll={false} title={`${title} — click for details`} aria-label={`${label}, ${d}. Show details`} className={`${cls} hover:border-white/60`}>{inner}</Link>
+          ) : (
+            <div key={d} title={title} className={cls}>{inner}</div>
           );
         })}
       </div>
@@ -52,6 +62,7 @@ export function MonthCalendar({ month, basePath, holidays, weeklyOffs, leaves = 
         <span><i className="mr-1 inline-block size-2 rounded-sm bg-red/60" />National</span>
         <span><i className="mr-1 inline-block size-2 rounded-sm bg-teal/60" />Company</span>
         <span><i className="mr-1 inline-block size-2 rounded-sm bg-orange/60" />Optional</span>
+        {clickable && <span><i className="mr-1 inline-block size-2 rounded-sm border border-dashed border-white/60" />Indian gazetted holiday (not a company holiday)</span>}
       </p>
     </div>
   );

@@ -5,6 +5,7 @@ import { getUser } from "@/lib/portal/auth";
 import { getDb } from "@/lib/portal/store";
 import { login } from "../actions/auth";
 import { ActionForm } from "../components/ActionForm";
+import { PasswordInput } from "../components/PasswordInput";
 import { Field, inputCls } from "../components/ui";
 
 export const metadata = { title: "Sign in" };
@@ -26,7 +27,7 @@ export default async function LoginPage() {
           )}
           <ActionForm action={login} submit="Sign in" className="mt-6 space-y-4" submitClass="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-red px-6 py-2.5 font-semibold text-white hover:brightness-110 disabled:opacity-60">
             <Field label="Email"><input name="email" type="email" required autoComplete="username" className={inputCls} /></Field>
-            <Field label="Password"><input name="password" type="password" required autoComplete="current-password" className={inputCls} /></Field>
+            <Field label="Password"><PasswordInput name="password" required autoComplete="current-password" /></Field>
           </ActionForm>
           <p className="mt-5 text-xs text-muted">Accounts are created by UUO administrators only. Forgot your password? Ask HR to reset it.</p>
         </div>

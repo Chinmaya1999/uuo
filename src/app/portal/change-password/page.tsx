@@ -3,7 +3,8 @@ import { getUser } from "@/lib/portal/auth";
 import { PASSWORD_RULE } from "@/lib/portal/password";
 import { changePassword } from "../actions/auth";
 import { ActionForm } from "../components/ActionForm";
-import { Field, inputCls } from "../components/ui";
+import { PasswordInput } from "../components/PasswordInput";
+import { Field } from "../components/ui";
 
 export const metadata = { title: "Change password" };
 
@@ -18,9 +19,9 @@ export default async function ChangePasswordPage() {
           {user.mustChangePassword ? "You signed in with a temporary password. Choose a private one to continue." : "You will stay signed in on this device; other devices are signed out."} {PASSWORD_RULE}
         </p>
         <ActionForm action={changePassword} submit="Update password" className="mt-6 space-y-4">
-          <Field label={user.mustChangePassword ? "Temporary password" : "Current password"}><input name="current" type="password" required autoComplete="current-password" className={inputCls} /></Field>
-          <Field label="New password"><input name="next" type="password" required minLength={8} autoComplete="new-password" className={inputCls} /></Field>
-          <Field label="Confirm new password"><input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={inputCls} /></Field>
+          <Field label={user.mustChangePassword ? "Temporary password" : "Current password"}><PasswordInput name="current" required autoComplete="current-password" /></Field>
+          <Field label="New password"><PasswordInput name="next" required minLength={8} autoComplete="new-password" /></Field>
+          <Field label="Confirm new password"><PasswordInput name="confirm" required minLength={8} autoComplete="new-password" /></Field>
         </ActionForm>
       </div>
     </div>
