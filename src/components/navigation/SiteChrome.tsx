@@ -9,8 +9,9 @@ export function SiteChrome({ header, greeting, footer, children }: { header: Rea
   return (
     <>
       {header}
-      <main id="main" className="pt-16 lg:pt-20">{greeting}{children}</main>
+      <main id="main" className="pt-16 lg:pt-20">{children}</main>
       {footer}
+      {greeting}
     </>
   );
 }

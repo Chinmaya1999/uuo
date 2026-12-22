@@ -67,14 +67,15 @@ function newYear(w: number, h: number): Draw {
 }
 
 // ───────────── Christmas ─────────────
-function christmas(w: number, h: number): Draw {
-  const flakes = Array.from({ length: Math.round(Math.min(130, w / 5)) }, () => ({ x: rnd(0, w), y: rnd(0, h), r: rnd(0.8, 3.2), p: rnd(0, TAU), v: rnd(14, 46) }));
+function christmas(w: number, h: number, ov = false): Draw {
+  const flakes = Array.from({ length: Math.round(ov ? Math.min(190, w / 7) : Math.min(130, w / 5)) }, () => ({ x: rnd(0, w), y: rnd(0, h), r: rnd(ov ? 1.2 : 0.8, ov ? 4.2 : 3.2), p: rnd(0, TAU), v: rnd(14, 46) }));
   const colors = ["#ff3b3b", "#ffd24a", "#38d27a", "#4aa8ff"];
   const treeX = w - 82;
   return (ctx, dt, t) => {
     ctx.clearRect(0, 0, w, h);
     ctx.globalCompositeOperation = "source-over";
-    // light string with scalloped wire
+    // light string with scalloped wire (in page mode it hangs just under the navbar)
+    ctx.save(); if (ov) ctx.translate(0, 84);
     ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, 6);
     const step = 40;
     for (let x = 0; x < w; x += step) ctx.quadraticCurveTo(x + step / 2, 22, x + step, 6);
@@ -84,7 +85,8 @@ function christmas(w: number, h: number): Draw {
       ctx.globalCompositeOperation = "lighter"; glow(ctx, x, y + 2, 15, c + Math.round(tw * 90).toString(16).padStart(2, "0"));
       ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 0.5 + 0.5 * tw; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y + 4, 3.2, 5, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
     }
-    if (w > 520) { // tree
+    ctx.restore();
+    if (w > 520 && !ov) { // tree
       const base = h - 8;
       ctx.fillStyle = "#5b3a1e"; ctx.fillRect(treeX - 6, base - 16, 12, 16);
       [[62, 70, 0], [50, 62, 42], [38, 54, 80]].forEach(([half, tall, up], li) => {
@@ -103,6 +105,7 @@ function christmas(w: number, h: number): Draw {
       f.y += f.v * dt * (0.5 + f.r / 3); f.x += Math.sin(t * 0.9 + f.p) * 14 * dt;
       if (f.y > h + 4) { f.y = -4; f.x = rnd(0, w); }
       ctx.fillStyle = `rgba(255,255,255,${0.35 + f.r / 5})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+      if (ov) { ctx.strokeStyle = "rgba(110,140,190,0.45)"; ctx.lineWidth = 0.8; ctx.stroke(); } // keeps flakes visible on light sections
     }
   };
 }
@@ -161,9 +164,9 @@ function holi(w: number, h: number): Draw {
 }
 
 // ───────────── Eid ─────────────
-function eid(w: number, h: number): Draw {
+function eid(w: number, h: number, ov = false): Draw {
   const stars = Array.from({ length: 80 }, (_, i) => ({ x: rnd(0, w), y: rnd(0, h), p: rnd(0, TAU), s: rnd(0.8, 2.6), big: i < 12 }));
-  const lanterns = [w - 250, w - 178, w - 330].filter((x) => x > w * 0.45).map((x, i) => ({ x, rope: 26 + i * 18, c: ["#ffcf5a", "#4fd1c5", "#ff7ab6"][i], ph: i * 1.7 }));
+  const lanterns = (ov ? [] : [w - 250, w - 178, w - 330]).filter((x) => x > w * 0.45).map((x, i) => ({ x, rope: 26 + i * 18, c: ["#ffcf5a", "#4fd1c5", "#ff7ab6"][i], ph: i * 1.7 }));
   let shoot: { x: number; y: number; life: number } | null = null; let next = 3;
   return (ctx, dt, t) => {
     ctx.clearRect(0, 0, w, h);
@@ -171,7 +174,7 @@ function eid(w: number, h: number): Draw {
     for (const s of stars) { ctx.fillStyle = `rgba(255,255,255,${0.15 + 0.5 * Math.abs(Math.sin(t * s.s + s.p))})`; if (s.big) star4(ctx, s.x, s.y, 4 + 2 * Math.sin(t * 2 + s.p)); else ctx.fillRect(s.x, s.y, 1.4, 1.4); }
     next -= dt; if (next <= 0 && !shoot) { shoot = { x: rnd(0, w * 0.6), y: rnd(0, h * 0.4), life: 0 }; next = rnd(4, 8); }
     if (shoot) { shoot.life += dt; const k = shoot.life / 0.8, x = shoot.x + k * 200, y = shoot.y + k * 90; const g = ctx.createLinearGradient(x - 70, y - 31, x, y); g.addColorStop(0, "transparent"); g.addColorStop(1, "rgba(255,255,255,.9)"); ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 70, y - 31); ctx.lineTo(x, y); ctx.stroke(); if (k >= 1) shoot = null; }
-    const mx = w - 70, my = h * 0.38 + Math.sin(t * 0.9) * 4, R = Math.min(40, h * 0.22);
+    const mx = w - 70, my = (ov ? 150 : h * 0.38) + Math.sin(t * 0.9) * 4, R = ov ? 34 : Math.min(40, h * 0.22);
     glow(ctx, mx, my, R * 3, "rgba(255,225,140,.25)");
     ctx.globalCompositeOperation = "source-over";
     const mg = ctx.createLinearGradient(mx - R, my - R, mx + R, my + R); mg.addColorStop(0, "#fff3c0"); mg.addColorStop(1, "#e8b84a");
@@ -192,8 +195,8 @@ function eid(w: number, h: number): Draw {
 }
 
 // ───────────── Republic / Independence Day ─────────────
-function tricolour(w: number, h: number): Draw {
-  const bits = Array.from({ length: Math.round(Math.min(60, w / 12)) }, () => ({ x: rnd(0, w), y: rnd(-h, h), v: rnd(26, 70), r: rnd(0, TAU), vr: rnd(-4, 4), c: pick(["#ff9933", "#ffffff", "#2fbf4a"]), s: rnd(4, 8), p: rnd(0, TAU) }));
+function tricolour(w: number, h: number, ov = false): Draw {
+  const bits = Array.from({ length: Math.round(ov ? Math.min(110, w / 9) : Math.min(60, w / 12)) }, () => ({ x: rnd(0, w), y: rnd(-h, h), v: rnd(26, 70), r: rnd(0, TAU), vr: rnd(-4, 4), c: pick(["#ff9933", "#ffffff", "#2fbf4a"]), s: rnd(4, 8), p: rnd(0, TAU) }));
   const cx = w - 78, cy = h * 0.4, R = Math.min(46, h * 0.26);
   const band = (ctx: Ctx, t: number, y0: number, th: number, c: string, ph: number) => {
     ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, h);
@@ -204,8 +207,8 @@ function tricolour(w: number, h: number): Draw {
   return (ctx, dt, t) => {
     ctx.clearRect(0, 0, w, h);
     const y = h - 58;
-    band(ctx, t, y, 18, "#ff9933", 0); band(ctx, t, y + 18, 18, "#ffffff", 0.35); band(ctx, t, y + 36, 18, "#138808", 0.7);
-    if (w > 480) {
+    if (!ov) { band(ctx, t, y, 18, "#ff9933", 0); band(ctx, t, y + 18, 18, "#ffffff", 0.35); band(ctx, t, y + 36, 18, "#138808", 0.7); }
+    if (w > 480 && !ov) {
       ctx.globalCompositeOperation = "lighter"; glow(ctx, cx, cy, R * 2.2, "rgba(120,140,255,.25)"); ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
       ctx.strokeStyle = "#1d2fb8"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(cx, cy, R - 4, 0, TAU); ctx.stroke();
@@ -222,14 +225,14 @@ function tricolour(w: number, h: number): Draw {
 }
 
 // ───────────── Indian festival: marigold petals + rangoli ─────────────
-function festival(w: number, h: number): Draw {
+function festival(w: number, h: number, ov = false): Draw {
   const cols = ["#ff9f1c", "#ffbf00", "#ff7b00", "#e85d04", "#ffd23f"];
-  const petals = Array.from({ length: Math.round(Math.min(64, w / 9)) }, () => ({ x: rnd(0, w), y: rnd(0, h), v: rnd(22, 56), p: rnd(0, TAU), r: rnd(0, TAU), vr: rnd(-1.5, 1.5), s: rnd(5, 11), c: pick(cols) }));
+  const petals = Array.from({ length: Math.round(ov ? Math.min(90, w / 10) : Math.min(64, w / 9)) }, () => ({ x: rnd(0, w), y: rnd(0, h), v: rnd(22, 56), p: rnd(0, TAU), r: rnd(0, TAU), vr: rnd(-1.5, 1.5), s: rnd(5, 11), c: pick(cols) }));
   const cx = w - 90, cy = h / 2;
   const palette = ["#ffd23f", "#ff4d6d", "#ff9f1c", "#2ec4b6", "#f72585"];
   return (ctx, dt, t) => {
     ctx.clearRect(0, 0, w, h);
-    if (w > 500) {
+    if (w > 500 && !ov) {
       const maxR = Math.min(78, h * 0.42);
       ctx.globalCompositeOperation = "lighter"; glow(ctx, cx, cy, maxR * 1.6, "rgba(255,190,80,.22)"); ctx.globalCompositeOperation = "source-over";
       for (let l = 3; l >= 0; l--) {
@@ -282,8 +285,10 @@ function celebration(w: number, h: number): Draw {
   };
 }
 
-const SCENES: Record<string, (w: number, h: number) => Draw> = { "new-year": newYear, christmas, diwali, holi, eid, tricolour, festival, celebration };
+const SCENES: Record<string, (w: number, h: number, ov?: boolean) => Draw> = { "new-year": newYear, christmas, diwali, holi, eid, tricolour, festival, celebration };
 
-export function createScene(theme: string, w: number, h: number): Draw | null {
-  return SCENES[theme]?.(w, h) ?? null;
+/** `overlay` draws a page-wide effect (no backgrounds or large ornaments) meant to float above the whole website. */
+export function createScene(theme: string, w: number, h: number, overlay = false): Draw | null {
+  if (overlay && theme === "diwali") return fireworks(w, h, [38, 45, 28, 350, 52], [0.6, 1.3], 0.6);
+  return SCENES[theme]?.(w, h, overlay) ?? null;
 }
