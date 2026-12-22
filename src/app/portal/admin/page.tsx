@@ -77,6 +77,10 @@ export default async function AdminOverview() {
           <p className="text-sm text-muted"><b className="text-white">{openRoles}</b> open role{openRoles === 1 ? "" : "s"} on the website · <b className={newApps ? "text-orange" : "text-white"}>{newApps}</b> new application{newApps === 1 ? "" : "s"}</p>
           <p className="mt-3 text-xs text-muted">Create openings and review applicants from Careers.</p>
         </Card>
+        <Card title="Insights" action={<Link href="/portal/admin/insights" className="text-sm text-teal hover:underline">Manage</Link>}>
+          <p className="text-sm text-muted"><b className="text-white">{db.articles.filter((a) => a.status === "published").length}</b> published article{db.articles.filter((a) => a.status === "published").length === 1 ? "" : "s"} on the website</p>
+          <p className="mt-3 text-xs text-muted">Post company news, product updates and articles from Insights.</p>
+        </Card>
         <Card title="Upcoming holidays" action={<Link href="/portal/admin/holidays" className="text-sm text-teal hover:underline">Manage</Link>}>
           {upcoming.length === 0 ? <Empty>No upcoming holidays. Add them so employees can plan.</Empty> : (
             <ul className="divide-y divide-white/10">{upcoming.map((h) => <li key={h.id} className="flex justify-between py-2.5 text-sm"><span>{h.name}</span><span className="text-muted">{fmtDate(h.date)}</span></li>)}</ul>

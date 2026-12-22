@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Users, CalendarCheck, CalendarDays, FileText, Megaphone, Settings, UserRound, Wallet, ScrollText, Briefcase, type LucideIcon,
+  LayoutDashboard, Users, CalendarCheck, CalendarDays, FileText, Megaphone, Settings, UserRound, Wallet, ScrollText, Briefcase, Newspaper, type LucideIcon,
 } from "lucide-react";
 
 const icons: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard, users: Users, leave: CalendarCheck, calendar: CalendarDays, docs: FileText, news: Megaphone,
-  settings: Settings, user: UserRound, pay: Wallet, log: ScrollText, jobs: Briefcase,
+  settings: Settings, user: UserRound, pay: Wallet, log: ScrollText, jobs: Briefcase, articles: Newspaper,
 };
 export interface NavItem { href: string; label: string; icon: keyof typeof icons; exact?: boolean }
 

@@ -2,13 +2,15 @@ import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
 import { ventures } from "@/data/ventures";
 import { services } from "@/data/services";
-import { posts } from "@/data/posts";
+import { publishedArticles } from "@/components/sections/InsightsFeed";
 
 const BUILD_DATE = new Date();
-const paths = ["", "/about", "/businesses", "/solutions", "/work", "/innovation", ...(posts.length ? ["/insights"] : []), "/careers", "/contact", "/privacy", "/terms", ...ventures.map((v) => `/businesses/${v.slug}`), ...services.map((s) => `/solutions/${s.slug}`)];
+const paths = ["", "/about", "/businesses", "/solutions", "/work", "/innovation", "/careers", "/contact", "/privacy", "/terms", ...ventures.map((v) => `/businesses/${v.slug}`), ...services.map((s) => `/solutions/${s.slug}`)];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return paths.map((p) => ({
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const articles = await publishedArticles();
+  const all = [...paths, ...(articles.length ? ["/insights", ...articles.map((a) => `/insights/${a.slug}`)] : [])];
+  return all.map((p) => ({
     url: `${site.url}${p}`,
     lastModified: BUILD_DATE,
     changeFrequency: p === "" ? "weekly" : "monthly",

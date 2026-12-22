@@ -26,7 +26,7 @@ const defaultSettings = (): Settings => ({
 });
 
 const freshDb = (): DB => ({
-  version: 1, users: [], leaves: [], holidays: [], docs: [], announcements: [], jobs: [], applications: [], audit: [], settings: defaultSettings(), counters: {},
+  version: 1, users: [], leaves: [], holidays: [], docs: [], announcements: [], jobs: [], articles: [], applications: [], audit: [], settings: defaultSettings(), counters: {},
 });
 
 export const newId = () => crypto.randomUUID();
@@ -62,6 +62,7 @@ async function readDb(): Promise<DB> {
     db = freshDb();
   }
   db.jobs ??= [];
+  db.articles ??= [];
   db.applications ??= [];
   for (const u of db.users) u.salary.accommodation ??= 0;
   // Forward-compatible defaults for fields added later.

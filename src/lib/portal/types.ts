@@ -111,6 +111,20 @@ export type PortalDoc =
   | (DocBase & { kind: "experience-letter"; data: ExperienceLetterData })
   | (DocBase & { kind: "relieving-letter"; data: RelievingLetterData });
 
+export type ArticleStatus = "published" | "draft";
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  excerpt: string;
+  body: string; // plain text, blank line between paragraphs
+  author: string;
+  status: ArticleStatus;
+  publishedOn: string; // ISO date shown on the website
+  createdAt: string;
+}
+
 export type JobStatus = "open" | "closed";
 export type ApplicationStatus = "new" | "contacted" | "shortlisted" | "interview" | "rejected" | "hired";
 
@@ -168,6 +182,7 @@ export interface DB {
   docs: PortalDoc[];
   announcements: Announcement[];
   jobs: Job[];
+  articles: Article[];
   applications: Application[];
   audit: AuditEntry[];
   settings: Settings;
