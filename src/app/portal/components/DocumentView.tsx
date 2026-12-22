@@ -62,7 +62,7 @@ export async function DocumentView({ doc, settings }: { doc: PortalDoc; settings
   const seal = await loadSeal();
   return (
     <article className="mx-auto w-full max-w-[820px] bg-white p-8 text-[14px] leading-relaxed text-neutral-900 shadow-xl print:max-w-none print:p-0 print:shadow-none sm:p-12">
-      <Letterhead settings={settings} />
+      {doc.kind !== "salary-slip" && <Letterhead settings={settings} />}
       <Body doc={doc} settings={settings} seal={seal} />
     </article>
   );
@@ -70,42 +70,8 @@ export async function DocumentView({ doc, settings }: { doc: PortalDoc; settings
 
 function Body({ doc, settings, seal }: { doc: PortalDoc; settings: Settings; seal: Seal }) {
   switch (doc.kind) {
-    case "salary-slip": {
-      const d = doc.data;
-      return (
-        <>
-          <Title>Salary slip — {monthLabel(d.month)}</Title>
-          <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 rounded border border-neutral-300 p-4 text-[13px]">
-            <p><span className="text-neutral-500">Employee:</span> <b>{d.name}</b></p>
-            <p><span className="text-neutral-500">Employee ID:</span> {d.code}</p>
-            <p><span className="text-neutral-500">Designation:</span> {d.designation}</p>
-            <p><span className="text-neutral-500">Department:</span> {d.department}</p>
-            <p><span className="text-neutral-500">Date of joining:</span> {fmtLongDate(d.joinedOn)}</p>
-            <p><span className="text-neutral-500">PAN:</span> {d.pan || "—"}</p>
-            <p><span className="text-neutral-500">Bank:</span> {d.bankName || "—"} {d.accountMasked}</p>
-            <p><span className="text-neutral-500">Days paid:</span> {d.paidDays} of {d.daysInMonth} {d.lopDays > 0 && `(${d.lopDays} loss of pay)`}</p>
-          </div>
-          <div className="mt-5 grid gap-6 sm:grid-cols-2">
-            <div><h3 className="mb-1 border-b-2 border-neutral-800 pb-1 text-[12px] font-bold uppercase">Earnings (₹)</h3><Money lines={d.earnings} total={d.gross} totalLabel="Gross earnings" /></div>
-            <div><h3 className="mb-1 border-b-2 border-neutral-800 pb-1 text-[12px] font-bold uppercase">Deductions (₹)</h3><Money lines={d.deductions} total={d.totalDeductions} totalLabel="Total deductions" /></div>
-          </div>
-          <div className="mt-5 rounded bg-neutral-100 p-4">
-            <p className="text-lg font-bold">Net pay: ₹{num(d.net)}</p>
-            <p className="text-[13px] text-neutral-600">{rupeesInWords(d.net)}</p>
-          </div>
-          {d.benefits && d.benefits.length > 0 && (
-            <div className="mt-5">
-              <h3 className="mb-1 border-b-2 border-neutral-800 pb-1 text-[12px] font-bold uppercase">Benefits provided by the company (₹ per month)</h3>
-              <Money lines={d.benefits} total={d.benefits.reduce((t, l) => t + l.amount, 0)} totalLabel="Total benefits" />
-              <p className="mt-1 text-[12px] text-neutral-500">Provided in kind by the company. Not paid in cash and not included in gross earnings or net pay above.</p>
-            </div>
-          )}
-          {d.remarks && <p className="mt-4 text-[13px]"><b>Remarks:</b> {d.remarks}</p>}
-          <Signature settings={settings} seal={seal} heading="Employer authorization" />
-          <p className="mt-8 text-center text-[12px] text-neutral-500">Ref: {doc.number}</p>
-        </>
-      );
-    }
+    case "salary-slip":
+      return <SalarySlip doc={doc} settings={settings} seal={seal} />;
     case "offer-letter": {
       const d = doc.data;
       return (
@@ -171,4 +137,73 @@ function Body({ doc, settings, seal }: { doc: PortalDoc; settings: Settings; sea
       );
     }
   }
+}
+
+/** Simple bordered pay slip: employee details, earnings | deductions side by side, net pay, signatures. */
+function SalarySlip({ doc, settings, seal }: { doc: Extract<PortalDoc, { kind: "salary-slip" }>; settings: Settings; seal: Seal }) {
+  const d = doc.data;
+  const rows = Math.max(d.earnings.length, d.deductions.length, 1);
+  const cell = "border border-neutral-800 px-2 py-1";
+  const info: [string, string, string, string][] = [
+    ["Employee Name", d.name, "Total Working Days", String(d.daysInMonth)],
+    ["Employee ID", d.code, "LOP Days", String(d.lopDays)],
+    ["Designation", d.designation, "Paid Days", String(d.paidDays)],
+    ["Department", d.department, "Bank Name", d.bankName || "—"],
+    ["Date of Joining", fmtLongDate(d.joinedOn), "Bank A/c No", d.accountMasked || "—"],
+    ["PAN", d.pan || "—", "Gross Salary", num(d.gross)],
+  ];
+  return (
+    <>
+      <table className="w-full border-collapse text-[13px]">
+        <colgroup><col className="w-[26%]" /><col className="w-[28%]" /><col className="w-[26%]" /><col className="w-[20%]" /></colgroup>
+        <tbody>
+          <tr>
+            <td colSpan={4} className={`${cell} font-bold`}>
+              <div className="flex items-center justify-between gap-3">
+                <div><p>{site.name}</p><p className="font-semibold">{site.contact.address.replace(`${site.name}, `, "")}</p>{settings.cin && <p className="font-normal">CIN: {settings.cin}</p>}</div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logos/uuo-logo-480.png" alt="UUO Innovation" width={70} height={23} style={{ width: 70, height: "auto" }} />
+              </div>
+            </td>
+          </tr>
+          <tr><td colSpan={4} className={`${cell} bg-neutral-100 text-center font-bold`}>Pay Slip {monthLabel(d.month)}</td></tr>
+          {info.map(([a, b, c, e]) => (
+            <tr key={a}><td className={cell}>{a}</td><td className={cell}>{b}</td><td className={cell}>{c}</td><td className={cell}>{e}</td></tr>
+          ))}
+          <tr><td colSpan={2} className={`${cell} text-center font-bold`}>Earnings</td><td colSpan={2} className={`${cell} text-center font-bold`}>Deductions</td></tr>
+          {Array.from({ length: rows }, (_, i) => (
+            <tr key={i}>
+              <td className={cell}>{d.earnings[i]?.label ?? ""}</td><td className={cell}>{d.earnings[i] ? `₹${num(d.earnings[i].amount)}` : ""}</td>
+              <td className={cell}>{d.deductions[i]?.label ?? ""}</td><td className={cell}>{d.deductions[i] ? `₹${num(d.deductions[i].amount)}` : ""}</td>
+            </tr>
+          ))}
+          <tr>
+            <td className={cell}>Gross Salary</td><td className={cell}>₹{num(d.gross)}</td>
+            <td className={cell}>Total Deductions</td><td className={cell}>₹{num(d.totalDeductions)}</td>
+          </tr>
+          <tr><td colSpan={3} className={`${cell} text-center font-bold`}>Net Pay (credited to bank account)</td><td className={`${cell} font-bold`}>₹{num(d.net)}</td></tr>
+          <tr><td className={`${cell} text-right`}>Amount in Words</td><td colSpan={3} className={`${cell} text-center`}>{rupeesInWords(d.net)}</td></tr>
+          {d.benefits?.map((b) => (
+            <tr key={b.label}>
+              <td colSpan={3} className={cell}>{b.label} — provided by the company, not credited to the employee’s account and not part of net pay</td>
+              <td className={cell}>₹{num(b.amount)}</td>
+            </tr>
+          ))}
+          {d.remarks && <tr><td className={cell}>Remarks</td><td colSpan={3} className={cell}>{d.remarks}</td></tr>}
+        </tbody>
+      </table>
+
+      <div className="mt-10 grid grid-cols-2 gap-10 text-[13px]">
+        <div className="break-inside-avoid">
+          {seal ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={seal.src} alt="Authorised signature and company stamp" width={210} height={Math.round(210 / seal.ratio)} className="block" style={{ width: 210, height: "auto" }} />
+          ) : <div className="h-16" />}
+          <div className="w-56 border-t border-neutral-800 pt-1">Employer Signature{settings.signatoryName && <span className="block font-semibold">{settings.signatoryName}</span>}</div>
+        </div>
+        <div className="flex flex-col justify-end"><div className="ml-auto w-56 border-t border-neutral-800 pt-1 text-right">Employee Signature</div></div>
+      </div>
+      <p className="mt-6 text-[11px] text-neutral-500">Ref: {doc.number}</p>
+    </>
+  );
 }
